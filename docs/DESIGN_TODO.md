@@ -1007,6 +1007,20 @@ requirements.txtと同じく、元の`Cargo.lock`はosv-scannerに渡さず、**
 - macOS arm64で通信を禁止し、OSV-Scanner 2.4.0・2.7.0・2.7.1に同じ無効化引数と`--offline-vulnerabilities`を渡した。各版でローカル親POMにだけ宣言した依存1件が抽出され、合成Maven DBで照会が完了した。製品テスト3,264件、Mavenオフライン検証ハーネスの回帰テスト55件、型検査とビルドが通過した。
 - `d974783`のレビュー後: 当初はpom.xmlごとに理由を`skipped_files`(`scan_java_project`は`incomplete_manifests`)へ出していたため、既定の設定では`coverage.complete`が常にfalse、`OSV_MCP_NO_REMOTE_RESOLUTION=1`・オフラインでは同じ欠けでもtrueと食い違った。Mavenのリモート解決を無効にした後は、取り除いたリポジトリの宣言も結果に影響しない。理由は`dependency_resolution`の`maven_transitive_resolution`と警告だけで伝え、coverageは下げない。全てのpom.xmlを除外したスキャンでは、Mavenの制限を表示せず無効化の引数も付けないことを回帰テストで確認した
 
+## osv-scannerのピン留め更新(2.7.0 → 2.7.1)(2026-11-28)
+
+- **対象**: 2.7.1(2026-11-09公開)。セキュリティ勧告は無い。検出に関わる修正は、`resolved`の無いnpmのlockfileのエントリの読み落としと、オフラインの照合でのNuGet・crates.ioの名前の正規化。
+- **チェックサム**: 6種(darwin amd64/arm64、linux amd64/arm64、windows amd64/arm64)を、GitHub APIのリリース資産のdigestと`osv-scanner_SHA256SUMS`(SHA-256 `f7d6b86d…fd89`)で照合し、darwin_arm64はダウンロードした実体のハッシュとも一致を確認した(3通り)。
+- **再監査**(2.7.0と2.7.1を同じ時刻に並べて実行し、OSVのデータの更新と版の違いを分けた):
+  - 本サーバー経由の応答: 13形式の22件で、所要時間を除いて全件同じ。
+  - 範囲外の読み取り: 拒否したときの結果の変化も両版で同じ。requirements.txtの`-r`と親POMの`relativePath`は範囲外を読む(既知。本サーバーの対策が引き続き必要)。依存解決があると`<modules>`も範囲外のpom.xmlを開こうとするが、結果には使われず、本サーバー経由では元のファイルを含まないスナップショットに対して実行される。
+  - 終了コード(0・1・128・127)と、`--experimental-`のフラグの非推奨の警告は変わらない。
+  - Mavenのリモート解決の無効化(`--experimental-disable-plugins transitivedependency/pomxml`)は、2.4.0・2.7.0・2.7.1のいずれでも接続先が`api.osv.dev`だけになることを確認済み(上の節)。
+  - npm: 2.7.1は`resolved`の無いエントリとバンドルされた依存を照会する。本サーバーの補完(`npmLockCopy.ts`)があるため応答は両版で同じ。`OSV_SCANNER_PATH`・PATH上の2.7.0のために補完は残す。
+- **未確認**: オフラインのNuGet・crates.ioの名前の正規化(両ecosystemのDBのダウンロードが必要)。オフラインの検証用ハーネス(`scripts/validate-offline*.mjs`)も2.7.1では再実行していない。READMEのオフラインの節にその旨を書いた。
+- **検証記録**: `docs/validation/`・`docs/OFFLINE_*`・`docs/GRADLE_LIVE_VALIDATION.md`の記録は、測定した2.7.0のまま残す(測定していない版に結び付け直さない)。リアルタイム診断の記録の指紋は`binaryDownloader.ts`を含まないため、この変更では再測定は要らない。
+- キャッシュ: 新しい版は`~/.cache/osv-scanner-mcp/v2.7.1/`に入る。旧版のディレクトリは削除しない(READMEに手動削除の案内)。
+
 ## osv-scannerのピン留め更新(2.4.0 → 2.7.0)詳細設計メモ(2026-10-15)
 
 本サーバーの境界の検証・関係の判定・出力の解釈は、ピン留めした版の実挙動に合わせている(`binaryDownloader.ts`の注記)。更新は版を書き換えるだけでなく、実バイナリでの再監査を伴う。

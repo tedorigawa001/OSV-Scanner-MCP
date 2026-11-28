@@ -48,7 +48,7 @@ Packages with `dist.type: "path"` are local code: they are excluded before build
   - A manually installed binary (on `PATH` or set with `OSV_SCANNER_PATH`) is used first
   - Set `OSV_MCP_AUTO_DOWNLOAD=0` to disable the automatic download
   - Set `OSV_MCP_PREFER_DOWNLOAD=1` to always use the verified downloaded binary instead of one on `PATH` (recommended for production)
-  - The pinned version is osv-scanner 2.7.0. Its binary is cached in `~/.cache/osv-scanner-mcp/v2.7.0/`; directories of earlier versions (such as `v2.4.0/`) are no longer used and can be deleted
+  - The pinned version is osv-scanner 2.7.1. Its binary is cached in `~/.cache/osv-scanner-mcp/v2.7.1/`; directories of earlier versions (such as `v2.7.0/` and `v2.4.0/`) are no longer used and can be deleted
 - By default, scans, `suggest_fix`, and `explain_vulnerability` access the network. Vulnerabilities are looked up in the OSV database (`api.osv.dev`). Scanning `requirements.txt` also connects to deps.dev (`api.deps.dev`) to resolve transitive dependencies. Maven POMs are scanned using local declarations and verified local parents. [Offline mode](#offline-mode-and-database-preparation-source-checkout) uses pre-downloaded local databases
 
 ## Setup
@@ -222,7 +222,7 @@ node dist/index.js cache --ecosystems npm,PyPI --directory /absolute/offline-cac
 
 The preparation command contacts only `https://osv-vulnerabilities.storage.googleapis.com/<ecosystem>/all.zip`. It reads no project files and does not send package names or versions. Supported databases: `Maven`, `npm`, `PyPI`, `Go`, `crates.io`, `Packagist`, `NuGet`. Select every ecosystem your scan needs. Refresh with the same command; partial updates preserve other selected databases. Preparation is refused while `OSV_MCP_OFFLINE` is enabled.
 
-Transfer the **entire cache directory**, including `manifest.json` and `objects/`, to the disconnected machine. Also provision the server and its dependencies and an OS/architecture-compatible OSV-Scanner binary; the DB preparation command does not download these. Offline scanning is verified with pinned OSV-Scanner **2.7.0**. Existing native OSV cache directories are not imported automatically.
+Transfer the **entire cache directory**, including `manifest.json` and `objects/`, to the disconnected machine. Also provision the server and its dependencies and an OS/architecture-compatible OSV-Scanner binary; the DB preparation command does not download these. Offline scanning was verified with OSV-Scanner **2.7.0**, the version pinned at the time; the offline harnesses have not yet been re-run with the current pin, 2.7.1. Existing native OSV cache directories are not imported automatically.
 
 For example, start an already installed server with these environment settings in your MCP client:
 
@@ -261,7 +261,7 @@ See [offline validation and reproduction](docs/OFFLINE_VALIDATION.md).
 
 ### Network destinations and privacy
 
-Destinations confirmed with osv-scanner v2.4.0 (2026-10-07) and v2.7.0, the pinned version (2026-10-15). Maven Central and repository declarations were checked with v2.7.0 and v2.7.1 (2026-11-28):
+Destinations confirmed with osv-scanner v2.4.0 (2026-10-07) and v2.7.0 (2026-10-15). Maven Central and repository declarations were checked with v2.7.0 and v2.7.1, the pinned version (2026-11-28):
 
 | Operation | Destinations | Information sent |
 |---|---|---|

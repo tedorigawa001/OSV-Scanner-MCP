@@ -370,7 +370,7 @@ export async function scanFromSnapshot(project: DetectedProject, options: RunOsv
     // コピーと元のファイルの対応(snapshotManifestsは外したもの以外を入力の順に返す)
     const skippedOriginals = new Set(skipped.map((s) => s.path));
     const scannedOriginals = project.targets.filter((t) => !skippedOriginals.has(t.path));
-    // osv-scanner 2.7.0はresolvedの無いnpmのエントリを照会しないため、コピーで補う(npmLockCopy.ts)。
+    // osv-scanner 2.7.0はresolvedの無いnpmのエントリを照会しないため、コピーで補う(npmLockCopy.ts。2.7.1は照会するが、PATH上の2.7.0のために残す)。
     // 上限を超えたlockfileはそのままスキャンし、補えなかったことをcoverageに出す(complete=falseになる)
     const npmBudget = { input: MAX_NPM_LOCK_TOTAL_BYTES, output: MAX_NPM_LOCK_TOTAL_BYTES, work: createNpmLockWorkBudget() };
     for (const [i, copy] of targets.entries()) {

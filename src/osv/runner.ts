@@ -12,7 +12,7 @@
  * - タイムアウトと出力サイズ上限を設ける(ハング・巨大出力によるDoS対策)
  * - サーバーの終了時に実行中のプロセスを残さない(processCleanup.tsに登録し、終了時にSIGKILL)
  *
- * 終了コード(2.4.0・2.7.0で実機確認):
+ * 終了コード(2.4.0・2.7.0・2.7.1で実機確認):
  *   0 = スキャン成功・脆弱性なし / 1 = スキャン成功・脆弱性あり / 128 = 対象パッケージなし
  */
 
@@ -103,7 +103,7 @@ export function buildProjectTargetArgs(targets: readonly ManifestTarget[]): stri
   });
 }
 /**
- * `--experimental-`のフラグは2.7.0で非推奨(stderrに警告。新名は`--x-`)だが、新名は2.4.0では未定義でexit 127になる。
+ * `--experimental-`のフラグは2.7.0以降で非推奨(stderrに警告。新名は`--x-`)だが、新名は2.4.0では未定義でexit 127になる。
  * OSV_SCANNER_PATH・PATH上の古い版でも動くよう、両方の版で使える旧名を使う(2026-10-15 実機確認)
  */
 const FIXED_ARTIFACT_ARGS = [
