@@ -143,6 +143,21 @@ describe("ScanSnapshot", () => {
     }
   });
 
+  it("コピー済みのファイルを小さい上限で使い回す場合も上限を適用し、既存のコピーは残す", async () => {
+    const base = await makeTree({ "root/data.txt": "0123456789" });
+    const source = path.join(base, "root/data.txt");
+    const snapshot = await ScanSnapshot.create();
+    try {
+      const first = await snapshot.copy(source, path.join(base, "root"), 10);
+      expect(first).toMatchObject({ ok: true });
+      expect(await snapshot.copy(source, path.join(base, "root"), 9)).toMatchObject({ ok: false, failure: "too_large" });
+      expect(await snapshot.copy(source, path.join(base, "root"), 10)).toEqual(first);
+      expect(await readFile((first as { path: string }).path, "utf8")).toBe("0123456789");
+    } finally {
+      await snapshot.cleanup();
+    }
+  });
+
   it.each([
     { extraBytes: 0, parentName: "gradle.lockfile" },
     { extraBytes: 1, parentName: "gradle.lockfile" },
