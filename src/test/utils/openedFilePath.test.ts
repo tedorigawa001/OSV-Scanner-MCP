@@ -15,6 +15,16 @@ async function setup() {
 }
 
 describe("OSの開いたファイルの実体パス(Linux/macOS/Windows)", () => {
+  it.each([1024, 1])("コピー先を作成できなかった場合は既存コピーを残す (上限 %s B)", async (maxBytes) => {
+    const { base, root } = await setup();
+    const source = path.join(root, "source.txt");
+    const dest = path.join(base, "copy.txt");
+    await writeFile(source, "new contents");
+    await writeFile(dest, "verified contents");
+    expect(await copyRegularFile(source, dest, { maxBytes, boundary: root })).toMatchObject({ ok: false });
+    expect(await readFile(dest, "utf8")).toBe("verified contents");
+  });
+
   it("通常の読み込み・コピー・SBOMとUnicode名を維持する", async () => {
     const { base, root } = await setup();
     const fileName = path.join(root, "依存.json");

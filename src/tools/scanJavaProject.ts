@@ -7,7 +7,7 @@ import path from "node:path";
 import { GradleGraphCache, type GradleMetadata } from "../utils/gradleGraphCache.js";
 import { annotateRelations, buildRelationLookups } from "./scanProject.js";
 import { ScanToolError } from "../errors.js";
-import { isRemoteResolutionDisabled, runOsvScan, type RunOsvScanOptions } from "../osv/runner.js";
+import { isRemoteResolutionDisabled, runOsvScan, type RunOsvScanOptions, withScanCapacity } from "../osv/runner.js";
 import type { ScanReport } from "../osv/scanReport.js";
 import { sanitizeExternalText } from "../utils/externalText.js";
 import { detectJavaProject, type DetectedJavaProject } from "../utils/projectDetector.js";
@@ -138,24 +138,26 @@ export interface ScanJavaProjectOptions extends RunOsvScanOptions {
 
 export async function handleScanJavaProject(
   args: ScanJavaProjectArgs,
-  options: ScanJavaProjectOptions = {},
+  settings: ScanJavaProjectOptions = {},
 ): Promise<ToolResult> {
   try {
-    const project = await detectJavaProject(args.project_path, {
-      allowedRoot: options.allowedRoot,
-    });
-    const noRemoteResolution = isRemoteResolutionDisabled(options);
-    const { manifests, scansPom, skipped, incomplete, report, gradleMetadata, gradleIncomplete } = await scanJavaManifests(project, { ...options, noRemoteResolution });
-    return jsonResult({
-      project_dir: project.projectDir,
-      manifests,
-      ...skippedManifestsFields(skipped, [...incomplete, ...gradleIncomplete]),
-      ...(gradleMetadata.length ? { coverage: {
-        complete: skipped.length === 0 && incomplete.length === 0 && gradleIncomplete.length === 0,
-        dependency_metadata: { gradle: gradleMetadata }, skipped_files: [...skipped, ...incomplete, ...gradleIncomplete].map(note => ({ path: sanitizeExternalText(note.path), reason: sanitizeExternalText(note.reason) })),
-      } } : {}),
-      dependency_resolution: dependencyResolution(noRemoteResolution, undefined, scansPom),
-      ...report,
+    return await withScanCapacity(settings, async (options) => {
+      const project = await detectJavaProject(args.project_path, {
+        allowedRoot: options.allowedRoot,
+      });
+      const noRemoteResolution = isRemoteResolutionDisabled(options);
+      const { manifests, scansPom, skipped, incomplete, report, gradleMetadata, gradleIncomplete } = await scanJavaManifests(project, { ...options, noRemoteResolution });
+      return jsonResult({
+        project_dir: project.projectDir,
+        manifests,
+        ...skippedManifestsFields(skipped, [...incomplete, ...gradleIncomplete]),
+        ...(gradleMetadata.length ? { coverage: {
+          complete: skipped.length === 0 && incomplete.length === 0 && gradleIncomplete.length === 0,
+          dependency_metadata: { gradle: gradleMetadata }, skipped_files: [...skipped, ...incomplete, ...gradleIncomplete].map(note => ({ path: sanitizeExternalText(note.path), reason: sanitizeExternalText(note.reason) })),
+        } } : {}),
+        dependency_resolution: dependencyResolution(noRemoteResolution, undefined, scansPom),
+        ...report,
+      });
     });
   } catch (error) {
     return errorResult(error);

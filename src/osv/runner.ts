@@ -27,6 +27,8 @@ import {offlineEnabled,type OfflineOptions} from './offline.js';
 import {captureOfflineDatabases,offlineMetadata} from './offlineCache.js';
 import {readRegularFile} from '../utils/safeRead.js';
 
+const scanSlot = Symbol("scanSlot");
+
 export interface RunOsvScanOptions extends OfflineOptions {
   /** 使用するバイナリ。省略時はOSV_SCANNER_PATH→PATHの順で解決 */
   binaryPath?: string;
@@ -38,6 +40,8 @@ export interface RunOsvScanOptions extends OfflineOptions {
   maxConcurrentScans?: number;
   /** trueでマニフェストの推移的依存の外部解決(deps.dev)を行わない。省略時はOSV_MCP_NO_REMOTE_RESOLUTION */
   noRemoteResolution?: boolean;
+  /** Internal reservation forwarded from the tool entry point. */
+  [scanSlot]?: object;
 }
 
 const DEFAULT_TIMEOUT_MS = 120_000;
@@ -51,7 +55,7 @@ const DEFAULT_MAX_CONCURRENT_SCANS = 2;
 const MAX_CONCURRENT_SCANS_ENV = "OSV_MCP_MAX_CONCURRENT_SCANS";
 const MAX_CONCURRENT_SCANS_CEILING = 16;
 
-let activeScans = 0;
+const activeScanSlots = new Set<object>();
 
 function maxConcurrentScansFromEnv(): number {
   const raw = process.env[MAX_CONCURRENT_SCANS_ENV];
@@ -230,25 +234,27 @@ function execOsvScanner(
  */
 export async function runOsvScan(
   targets: readonly ManifestTarget[],
-  options: RunOsvScanOptions = {},
+  settings: RunOsvScanOptions = {},
 ): Promise<ScanReport> {
   if (targets.length === 0) {
     throw new ScanToolError("no_manifest_found", "No manifest to scan");
   }
-  if(offlineEnabled(options)){
-    let remaining=64*1024*1024;
-    for(const target of targets){
-      const r=await readRegularFile(target.path,{maxBytes:Math.min(16*1024*1024,remaining)});
-      if(!r.ok)throw new ScanToolError('scan_failed','Offline lockfile preflight failed: unreadable or oversized input');
-      remaining-=r.bytes.length;
-      // The native offline matcher does not query commits. Refuse VCS inputs rather than silently omit them.
-      if(/git\+|git:\/\/|ssh:\/\/|git@|github:|gitlab:|bitbucket:|\.git#|\bgit["']?\s*[:=]|https?:\/\/(?:github\.com|gitlab\.com|bitbucket\.org)\/[^\s"']+#/i.test(r.bytes.toString('utf8'))){
-        throw new ScanToolError('scan_failed','Offline mode cannot verify Git/commit dependencies in this lockfile. Use a registry-only lockfile or scan online');
+  return withScanCapacity(settings, async (options) => {
+    if(offlineEnabled(options)){
+      let remaining=64*1024*1024;
+      for(const target of targets){
+        const r=await readRegularFile(target.path,{maxBytes:Math.min(16*1024*1024,remaining)});
+        if(!r.ok)throw new ScanToolError('scan_failed','Offline lockfile preflight failed: unreadable or oversized input');
+        remaining-=r.bytes.length;
+        // The native offline matcher does not query commits. Refuse VCS inputs rather than silently omit them.
+        if(/git\+|git:\/\/|ssh:\/\/|git@|github:|gitlab:|bitbucket:|\.git#|\bgit["']?\s*[:=]|https?:\/\/(?:github\.com|gitlab\.com|bitbucket\.org)\/[^\s"']+#/i.test(r.bytes.toString('utf8'))){
+          throw new ScanToolError('scan_failed','Offline mode cannot verify Git/commit dependencies in this lockfile. Use a registry-only lockfile or scan online');
+        }
       }
     }
-  }
-  return parseOsvScanOutput(await runScan(buildProjectTargetArgs(targets), options, "project",
-    [...new Set(targets.map(t=>FORMAT_ECOSYSTEM[t.format]))], targets.some(target => target.format === "pom.xml")));
+    return parseOsvScanOutput(await runScan(buildProjectTargetArgs(targets), options, "project",
+      [...new Set(targets.map(t=>FORMAT_ECOSYSTEM[t.format]))], targets.some(target => target.format === "pom.xml")));
+  });
 }
 
 /** Accept only the exact absolute files enumerated by detectJavaArtifacts. */
@@ -259,43 +265,39 @@ export async function runOsvArtifactScan(
   if (artifactPaths.length === 0) {
     throw new ScanToolError("no_scannable_artifacts", "No JAR/WAR archives selected");
   }
-  return runScan(artifactPaths, options, "artifact");
+  return withScanCapacity(options, reserved => runScan(artifactPaths, reserved, "artifact"));
 }
 
 /** Scan only the private, validated snapshot prepared by handleScanSbom. */
 export async function runOsvSbomScan(snapshotPath: string, options: RunOsvScanOptions = {}, requiredEcosystems?: readonly string[]): Promise<unknown> {
-  return runScan([snapshotPath], options, "sbom", requiredEcosystems);
+  return withScanCapacity(options, reserved => runScan([snapshotPath], reserved, "sbom", requiredEcosystems));
+}
+
+/** Reserve before preprocessing. Nested scanner calls reuse the request's explicit reservation. */
+export async function withScanCapacity<T, Options extends RunOsvScanOptions>(options: Options, work: (reserved: Options) => Promise<T>): Promise<T> {
+  const existing = options[scanSlot];
+  if (existing !== undefined) {
+    if (!activeScanSlots.has(existing)) throw new Error("Scan capacity reservation has expired");
+    return work(options);
+  }
+  const limit = options.maxConcurrentScans ?? maxConcurrentScansFromEnv();
+  if (activeScanSlots.size >= limit) {
+    throw new ScanToolError(
+      "too_many_concurrent_scans",
+      `The concurrent scan limit (${limit}) has been reached (${activeScanSlots.size} running). Try again after the running scans finish`,
+    );
+  }
+  const slot = {};
+  activeScanSlots.add(slot);
+  try {
+    return await work({ ...options, [scanSlot]: slot });
+  } finally {
+    activeScanSlots.delete(slot);
+  }
 }
 
 /** targetArgs: projectモードは`--lockfile`の組、artifact/sbomモードは検証済みの絶対パス */
 async function runScan(
-  targetArgs: readonly string[],
-  options: RunOsvScanOptions,
-  mode: ScanMode,
-  ecosystems?:readonly string[],
-  scansPom=false,
-): Promise<unknown> {
-  return withScanCapacity(options, () => runOsvScanUnguarded(targetArgs, options, mode, ecosystems, scansPom));
-}
-
-/** Shared expensive-work capacity. Offline record searches reserve before copying/reading databases too. */
-export async function withScanCapacity<T>(options: Pick<RunOsvScanOptions, 'maxConcurrentScans'>, work: () => Promise<T>): Promise<T> {
-  const limit = options.maxConcurrentScans ?? maxConcurrentScansFromEnv();
-  if (activeScans >= limit) {
-    throw new ScanToolError(
-      "too_many_concurrent_scans",
-      `The concurrent scan limit (${limit}) has been reached (${activeScans} running). Try again after the running scans finish`,
-    );
-  }
-  activeScans++;
-  try {
-    return await work();
-  } finally {
-    activeScans--;
-  }
-}
-
-async function runOsvScanUnguarded(
   targetArgs: readonly string[],
   options: RunOsvScanOptions,
   mode: ScanMode,

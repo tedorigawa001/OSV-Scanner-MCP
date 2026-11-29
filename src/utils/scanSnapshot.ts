@@ -45,8 +45,8 @@ export interface SnapshotIncomplete {
 }
 
 export class ScanSnapshot {
-  private readonly copied = new Map<string, string>();
-  private readonly copiedPaths = new Set<string>();
+  private readonly copied = new Map<string, { path: string; bytes: number }>();
+  private readonly copiedPaths = new Map<string, number>();
   private readonly parentCache = new Map<string, string | null | undefined>();
   /** コピーしたPOMから取り除いたリポジトリの宣言の数。undefinedは解釈できず、取り除けなかったPOM */
   private readonly removedRepositories = new Map<string, number | undefined>();
@@ -107,7 +107,10 @@ export class ScanSnapshot {
   /** 元のファイルを安全にコピーする。同じファイルは1回だけコピーする */
   async copy(absolute: string, boundary: string | undefined, maxBytes = Infinity): Promise<{ ok: true; path: string } | SafeReadError> {
     const existing = this.copied.get(absolute);
-    if (existing !== undefined) return { ok: true, path: existing };
+    if (existing !== undefined) {
+      if (existing.bytes > maxBytes) return { ok: false, failure: "too_large", message: "the file exceeds the size limit" };
+      return { ok: true, path: existing.path };
+    }
     const remaining = this.maxTotalBytes - this.used;
     const dest = this.mirror(absolute);
     await mkdir(path.dirname(dest), { recursive: true, mode: 0o700 });
@@ -122,8 +125,8 @@ export class ScanSnapshot {
       return result;
     }
     this.used += result.bytes;
-    this.copied.set(absolute, dest);
-    this.copiedPaths.add(dest);
+    this.copied.set(absolute, { path: dest, bytes: result.bytes });
+    this.copiedPaths.set(dest, result.bytes);
     return { ok: true, path: dest };
   }
 
@@ -143,9 +146,9 @@ export class ScanSnapshot {
     return { ...copied, repositories: this.removedRepositories.get(copied.path) };
   }
 
-  /** Only completed private copies can be followed during the final parent-chain check. */
-  hasCopy(copyPath: string): boolean {
-    return this.copiedPaths.has(copyPath);
+  /** Original bytes of a completed private copy, before any format-specific rewrite. */
+  copiedBytes(copyPath: string): number | undefined {
+    return this.copiedPaths.get(copyPath);
   }
 
   /** A generic manifest copy has no proof that repository declarations were stripped. */
@@ -268,6 +271,16 @@ function escapeKind(context: PomContext): SnapshotSkip["kind"] {
   return context.allowedRootReal !== undefined ? "outside_allowed_root" : "unreadable";
 }
 
+async function resolveSnapshotPath(candidate: string): Promise<string | null> {
+  try {
+    return await realpath(candidate);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR") return null;
+    throw error;
+  }
+}
+
 /** Check the final scanner-visible graph, independently of the now-mutable source files. */
 async function validateCopiedPom(snapshot: ScanSnapshot, copyPath: string, context: PomContext): Promise<Omit<SnapshotSkip, "path"> | null> {
   let current = copyPath;
@@ -279,8 +292,26 @@ async function validateCopiedPom(snapshot: ScanSnapshot, copyPath: string, conte
     if (!isInsideDir(snapshot.treeRoot, parent)) {
       return { reason: "The copied parent POM chain leads outside the scan scope, so the file was excluded from the scan", kind: escapeKind(context) };
     }
-    if (!snapshot.hasCopy(parent)) parent = path.join(parent, "pom.xml");
-    if (!snapshot.hasCopy(parent)) return null;
+    if (snapshot.copiedBytes(parent) === undefined) {
+      // Track filesystem aliases too, such as alternate casing on macOS or Windows.
+      try {
+        const actual = await resolveSnapshotPath(parent);
+        if (actual === null) return null;
+        const resolved = (await stat(actual)).isDirectory()
+          ? await resolveSnapshotPath(path.join(actual, "pom.xml")) : actual;
+        if (resolved === null) return null;
+        parent = resolved;
+      } catch {
+        return { reason: "The copied parent POM path could not be verified, so the file was excluded from the scan", kind: "unreadable" };
+      }
+      if (!isInsideDir(snapshot.treeRoot, parent)) {
+        return { reason: "The copied parent POM chain leads outside the scan scope, so the file was excluded from the scan", kind: escapeKind(context) };
+      }
+    }
+    const bytes = snapshot.copiedBytes(parent);
+    if (bytes !== undefined && bytes > MAX_POM_BYTES) {
+      return { reason: "The copied parent POM exceeds the size limit (10 MiB), so the file was excluded from the scan", kind: "unreadable" };
+    }
     if (!snapshot.hasVerifiedPom(parent)) {
       return { reason: "The copied parent POM did not pass repository declaration verification, so the file was excluded from the scan", kind: "unreadable" };
     }

@@ -10,7 +10,7 @@ import { writeFile } from "node:fs/promises";
 import { createPnpmWorkBudget, pnpmLockRelations } from "../utils/pnpmRelations.js";
 import path from "node:path";
 import { ScanToolError } from "../errors.js";
-import { isRemoteResolutionDisabled, runOsvScan, type RunOsvScanOptions } from "../osv/runner.js";
+import { isRemoteResolutionDisabled, runOsvScan, type RunOsvScanOptions, withScanCapacity } from "../osv/runner.js";
 import { hasVulnerability, packageSources, parseOsvScanOutput, type ScanReport, type ScanReportPackage } from "../osv/scanReport.js";
 import {
   combineRelations,
@@ -470,23 +470,25 @@ export async function scanFromSnapshot(project: DetectedProject, options: RunOsv
 
 export async function handleScanProject(
   args: ScanJavaProjectArgs,
-  options: ScanJavaProjectOptions = {},
+  settings: ScanJavaProjectOptions = {},
 ): Promise<ToolResult> {
   try {
-    const project = await detectProject(args.project_path, { allowedRoot: options.allowedRoot });
-    const noRemoteResolution = isRemoteResolutionDisabled(options);
-    const report = await scanFromSnapshot(project, { ...options, noRemoteResolution });
-    return jsonResult({
-      project_dir: project.projectDir,
-      dependency_resolution: projectDependencyResolution(project, noRemoteResolution),
-      ...(report.offline_database?{offline_database:report.offline_database}:{}),
-      coverage: buildCoverage(project),
-      ecosystem_breakdown: ecosystemBreakdown(project, report.packages),
-      vulnerable_package_count: report.vulnerable_package_count,
-      vulnerability_count: report.vulnerability_count,
-      ...(report.informational_count !== undefined ? { informational_count: report.informational_count } : {}),
-      severity_breakdown: report.severity_breakdown,
-      packages: markLowerBounds(project, report.packages),
+    return await withScanCapacity(settings, async (options) => {
+      const project = await detectProject(args.project_path, { allowedRoot: options.allowedRoot });
+      const noRemoteResolution = isRemoteResolutionDisabled(options);
+      const report = await scanFromSnapshot(project, { ...options, noRemoteResolution });
+      return jsonResult({
+        project_dir: project.projectDir,
+        dependency_resolution: projectDependencyResolution(project, noRemoteResolution),
+        ...(report.offline_database?{offline_database:report.offline_database}:{}),
+        coverage: buildCoverage(project),
+        ecosystem_breakdown: ecosystemBreakdown(project, report.packages),
+        vulnerable_package_count: report.vulnerable_package_count,
+        vulnerability_count: report.vulnerability_count,
+        ...(report.informational_count !== undefined ? { informational_count: report.informational_count } : {}),
+        severity_breakdown: report.severity_breakdown,
+        packages: markLowerBounds(project, report.packages),
+      });
     });
   } catch (error) {
     return errorResult(error);

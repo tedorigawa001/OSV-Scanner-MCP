@@ -67,9 +67,9 @@ console.log(JSON.stringify(out));
   return {root, project, cache, binary, log, fetchFn, options};
 }
 
-it('rechecks an offline recommendation using an identified candidate in the local DB, never the API', async () => {
+it('rechecks an offline recommendation in the local DB with a single scan slot', async () => {
   const f = await fixture();
-  const result = await handleSuggestFix({project_path: f.project}, f.options);
+  const result = await handleSuggestFix({project_path: f.project}, {...f.options, maxConcurrentScans: 1});
   expect(result.isError, result.content[0]!.text).not.toBe(true);
   const output = JSON.parse(result.content[0]!.text);
   expect(output.suggestions[0]).toMatchObject({recommended_upgrade: '1.5.0', candidate_check: 'clean', candidate_check_source: 'local_database'});

@@ -1,7 +1,7 @@
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import { buildArtifactReport } from "../osv/artifactReport.js";
-import { runOsvArtifactScan, type RunOsvScanOptions } from "../osv/runner.js";
+import { runOsvArtifactScan, type RunOsvScanOptions, withScanCapacity } from "../osv/runner.js";
 import {offlineResultFields} from '../osv/offlineCache.js';
 import { detectJavaArtifacts, type DetectJavaArtifactsOptions } from "../utils/artifactDetector.js";
 import { ScanSnapshot } from "../utils/scanSnapshot.js";
@@ -25,25 +25,27 @@ function restoreSourcePaths(raw: unknown, originals: ReadonlyMap<string, string>
 
 export async function handleScanJavaArtifact(
   args: ScanJavaArtifactArgs,
-  options: ScanJavaArtifactOptions = {},
+  settings: ScanJavaArtifactOptions = {},
 ): Promise<ToolResult> {
   try {
-    const { targetPath, artifactPaths } = await detectJavaArtifacts(args.artifact_path, options);
-    const boundary = (await stat(targetPath)).isDirectory() ? targetPath : path.dirname(targetPath);
-    // 元のJAR/WARは渡さず、安全に読んだ内容のコピーをスキャンする(検査後の差し替え対策)。
-    // コピーできなかったものはスキャンされず、同定不能として報告される
-    const snapshot = await ScanSnapshot.create();
-    try {
-      const originals = new Map<string, string>();
-      for (const artifact of artifactPaths) {
-        const copy = await snapshot.copy(artifact, boundary);
-        if (copy.ok) originals.set(copy.path, artifact);
+    return await withScanCapacity(settings, async (options) => {
+      const { targetPath, artifactPaths } = await detectJavaArtifacts(args.artifact_path, options);
+      const boundary = (await stat(targetPath)).isDirectory() ? targetPath : path.dirname(targetPath);
+      // 元のJAR/WARは渡さず、安全に読んだ内容のコピーをスキャンする(検査後の差し替え対策)。
+      // コピーできなかったものはスキャンされず、同定不能として報告される
+      const snapshot = await ScanSnapshot.create();
+      try {
+        const originals = new Map<string, string>();
+        for (const artifact of artifactPaths) {
+          const copy = await snapshot.copy(artifact, boundary);
+          if (copy.ok) originals.set(copy.path, artifact);
+        }
+        const raw = originals.size > 0 ? await snapshot.guard(() => runOsvArtifactScan([...originals.keys()], options)) : { results: [] };
+        return jsonResult({...offlineResultFields(raw),...buildArtifactReport(restoreSourcePaths(raw, originals), artifactPaths)});
+      } finally {
+        await snapshot.cleanup();
       }
-      const raw = originals.size > 0 ? await snapshot.guard(() => runOsvArtifactScan([...originals.keys()], options)) : { results: [] };
-      return jsonResult({...offlineResultFields(raw),...buildArtifactReport(restoreSourcePaths(raw, originals), artifactPaths)});
-    } finally {
-      await snapshot.cleanup();
-    }
+    });
   } catch (error) {
     return errorResult(error);
   }

@@ -143,6 +143,43 @@ describe("ScanSnapshot", () => {
     }
   });
 
+  it.each([
+    { extraBytes: 0, parentName: "gradle.lockfile" },
+    { extraBytes: 1, parentName: "gradle.lockfile" },
+    { extraBytes: 1, parentName: "GRADLE.LOCKFILE" },
+  ])("別形式としてコピー済みの親POMにも10 MiB上限を適用する ($parentName、上限から $extraBytes B)", async ({ extraBytes, parentName }) => {
+    const opening = `<project>${gav}<packaging>pom</packaging>`;
+    const closing = "</project>";
+    const parentXml = opening + " ".repeat(10 * 1024 * 1024 + extraBytes - opening.length - closing.length) + closing;
+    const root = path.join(await makeTree({
+      "root/gradle.lockfile": parentXml,
+      "root/mod/pom.xml": childPom(`../${parentName}`),
+    }), "root");
+    const parent = path.join(root, "gradle.lockfile");
+    const child = path.join(root, "mod/pom.xml");
+    // On case-sensitive volumes the alternate spelling has no parent file.
+    const exists = await stat(path.join(root, parentName)).then(() => true, (error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return false;
+      throw error;
+    });
+    const rejectChild = exists && extraBytes > 0;
+    const snapshot = await ScanSnapshot.create();
+    try {
+      const result = await snapshotManifests(snapshot, [
+        { path: parent, format: "gradle.lockfile" },
+        { path: child, format: "pom.xml" },
+      ], { projectDir: root, allowedRootReal: root });
+      expect(result.incomplete).toEqual([]);
+      expect(result.targets.map(target => target.format)).toEqual(rejectChild ? ["gradle.lockfile"] : ["gradle.lockfile", "pom.xml"]);
+      expect(result.skipped).toEqual(rejectChild ? [
+        { path: child, kind: "unreadable", reason: expect.stringContaining("size limit") },
+      ] : []);
+      expect((await stat(result.targets[0]!.path)).size).toBe(Buffer.byteLength(parentXml));
+    } finally {
+      await snapshot.cleanup();
+    }
+  });
+
   it("親POMが存在しない場合は欠落として扱わない(元の配置でもosv-scannerは親を読まない)", async () => {
     // relativePath省略時の既定値../pom.xmlが無い、ルートのpom.xmlによくある構成
     const base = await makeTree({ "root/mod/pom.xml": childPom("../pom.xml"), "root/solo/pom.xml": "<project/>" });

@@ -86,7 +86,7 @@ export async function verifyOpenedFile(
 
 /**
  * 通常のファイルを上限付きで安全にdestへコピーする(大きなJAR/WAR向けに全体をメモリに載せない)。
- * destは新規作成(既存なら失敗)・所有者のみ読み書き可。失敗時はdestを削除する。
+ * destは新規作成(既存なら失敗)・所有者のみ読み書き可。失敗時はこの呼出しが作成したdestだけを削除する。
  * 成功時はコピーしたバイト数を返す。
  */
 export async function copyRegularFile(
@@ -101,6 +101,7 @@ export async function copyRegularFile(
     return failure(isAccessDenied(error) ? "denied" : "not_found");
   }
   let total = 0;
+  let created = false;
   let result: SafeReadFailure | null = null;
   try {
     const info = await source.stat();
@@ -108,6 +109,7 @@ export async function copyRegularFile(
     else if (info.size > options.maxBytes) result = "too_large";
     else {
       const target = await open(dest, "wx", 0o600);
+      created = true;
       try {
         const chunk = Buffer.alloc(1024 * 1024);
         while (true) {
@@ -136,7 +138,7 @@ export async function copyRegularFile(
     await source.close();
   }
   if (result !== null) {
-    await rm(dest, { force: true });
+    if (created) await rm(dest, { force: true });
     return failure(result);
   }
   return { ok: true, bytes: total };
