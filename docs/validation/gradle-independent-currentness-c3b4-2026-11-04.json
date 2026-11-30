@@ -104,7 +104,7 @@
     "src/utils/gradlePlugins.ts": "582f72462c13927e7284e1c7ca70681f4e455e469596020cd4e8bc5e9ec637af",
     "src/utils/openedFilePath.ts": "963ac04f6eb3744af00771feaaf054c08ca8b2dcc7d2846507525394d3fdff8f",
     "src/utils/projectWalk.ts": "822292659d2085fef794f97b75db90e3e187166f776eb2d6e8709ac11feea314",
-    "src/utils/safeRead.ts": "fbe2864cf3862cf4b53c3eccd285a4f0a18291733dc68c72ee8e798b54817054",
+    "src/utils/safeRead.ts": "b2c860d259895efcc162064f35c4fe2aa38656e03135e9a0b2e3fcfb57f94960",
     "tsconfig.build.json": "49e7f5e2be44cc034bf5ef401064bf3b1588070e80aacfe1e1c8dde541c3117f",
     "tsconfig.json": "7375ac5d334f50eed3d766799fd016e068f1998639c7b02ba201db280a1583c3",
     "vitest.config.ts": "3e9be704db59499dc1ffd44ac70b59a8b2e09b709aa33e01d64a34c6a12e8dcb"
@@ -954,6 +954,34 @@
         "failed": 0,
         "observationsMatched": true,
         "sourceFingerprintsMatched": true
+      }
+    },
+    {
+      "date": "2026-11-30",
+      "scope": "Rerun the recorded local-process scenarios and verify the current source closure after copyRegularFile stopped deleting an existing destination it did not create.",
+      "fromCommit": "4f7d46558aa3eeabdd3e2182e81b77091920b083",
+      "toCommit": "2a9b5dccb7db3c6e8effa1a40b7973ca534b7319",
+      "changedSources": [
+        "src/utils/safeRead.ts"
+      ],
+      "previousSourceSha256": {
+        "src/utils/safeRead.ts": "fbe2864cf3862cf4b53c3eccd285a4f0a18291733dc68c72ee8e798b54817054"
+      },
+      "sourceFingerprintCount": 78,
+      "result": {
+        "command": "OSV_REALTIME_PROCESS=1 npm run test:research -- --project real-time-process",
+        "runtime": {
+          "node": "v26.12.1",
+          "platform": "darwin",
+          "arch": "arm64"
+        },
+        "runs": 3,
+        "testFiles": 3,
+        "testsPassedPerRun": 8,
+        "failed": 0,
+        "observationsMatched": true,
+        "sourceFingerprintsMatched": true,
+        "note": "Before this update the same command was run twice on the same machine. The first run, at a load average of about 14, failed 4 of 8 tests: the two record-comparison tests at the src/utils/safeRead.ts fingerprint and two timing-dependent process tests. The second run, at a load average of about 4, failed only the two record-comparison tests at the src/utils/safeRead.ts fingerprint. After the update, a first series passed twice; its third run, at a load average of about 9.7, failed 2 of 8 tests because one scenario was missing from the observations. After the load dropped to about 4.3 to 5, three consecutive runs matched the recorded observations and fingerprints; these are the three runs recorded here. Recorded process observations are unchanged; all adoption flags remain false."
       }
     }
   ]

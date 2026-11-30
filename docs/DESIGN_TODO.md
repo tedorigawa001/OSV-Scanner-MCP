@@ -1536,6 +1536,10 @@ Newtonsoft.Json 12.0.1(GHSA-5crp-9r3c-p9vr、13.0.1で修正)で確認。
 - テスト: `src/test/utils/projectWalk.test.ts`(読めないディレクトリはroot・Windowsでは省略)、`src/test/osv/adversarialAdvisory.test.ts`、PATHの相対パスの要素(`runner.test.ts`)
 - Gradleの実時間診断を修正後の `8f29513` で再測定(2026-11-20)。C3b-3/C3b-4の両記録で `externalText.ts`・`projectWalk.ts` のSHA-256を更新し、旧値と検証結果を `sourceRemeasurements` に追記した。更新前は同じ2つの指紋だけが不一致で、記録した観測結果は一致していた。macOS arm64・Node v26.12.1で3回実行し、3ファイル・8件すべて通過
 
+## スキャンの枠の早期予約とコピーの再利用の強化(2026-11-30、`d2f1da7`)
+
+- Gradleの実時間診断を `2a9b5dc` で再測定(2026-11-30)。`d2f1da7` で `copyRegularFile`(作成していないコピー先を消さない)が変わったため、C3b-3/C3b-4の両記録で `safeRead.ts` のSHA-256を更新し、旧値と検証結果を `sourceRemeasurements` に追記した。更新前は同じ指紋だけが不一致で(負荷の低い2回目)、記録した観測結果は一致していた。更新後の1回目の連続実行では3回目(load average約9.7)で観測が1件欠けて2件失敗し、負荷が下がった後の3回の連続実行は3ファイル・8件すべて通過した。macOS arm64・Node v26.12.1
+
 ## Gradle依存関係対応の実装方式設計(2026-10-31)
 
 - [詳細設計](GRADLE_DEPENDENCY_RELATIONS.md): 信頼済み環境でResolutionResultをcontext/variant別JSONへ事前exportし、MCPは捕捉lockとhash・収録内容を照合して静的取込する。MCPからGradle/Wrapperを実行しない。
