@@ -30,7 +30,7 @@
     }
   ],
   "sourceSha256": {
-    "package-lock.json": "467ef13a546a38c84fcbfde9689ab5eb409c1c1acc52f35c770bc2d05264aae1",
+    "package-lock.json": "a37f74e61cd02abe0c7e94ba1dc150a90da2bb9eb8b47b3f3e23aaed857e05bd",
     "package.json": "be112d618087da56bc9d74ae4c6d8cae43e41de98dbfadf744cedfd0226b184d",
     "src/errors.ts": "810237c228cf8ed592938e129c3a5cf791f436137cfd0585eb0705c13c223e30",
     "src/test/fixtures/c3b_authority_child.mjs": "f389c8d8c7b441c71610ff52622885ff2ac9f0bc2542bce86d878482cc3621bd",
@@ -925,6 +925,35 @@
         "observationsMatched": true,
         "sourceFingerprintsMatched": true,
         "note": "Before this update one run of the same command on the same machine, at a load average of about 4, failed only the two record-comparison tests, both at the package-lock.json fingerprint; the other 6 of 8 tests passed, and package.json also differed. After the update, a first series of three runs under a load spike (load average about 4 rising to 25) failed 7, 6 and 2 of 8 tests in timing-dependent process scenarios. After the load dropped to about 4.4 to 4.6, three consecutive runs matched the recorded observations and fingerprints; these are the three runs recorded here. Recorded process observations are unchanged; all adoption flags remain false."
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "scope": "same recorded local-process scenarios rerun by this test after dependency/version changes to package.json and package-lock.json only; observations must still match and every other source fingerprint is unchanged",
+      "fromCommit": "7ebdbf955476cabdc8d55e14b19e553f3f711c3a",
+      "toCommit": "b072eb11b906fc2f5e26017d207d45f748526b14",
+      "changedSources": [
+        "package-lock.json"
+      ],
+      "previousSourceSha256": {
+        "package-lock.json": "467ef13a546a38c84fcbfde9689ab5eb409c1c1acc52f35c770bc2d05264aae1"
+      },
+      "sourceFingerprintCount": 78,
+      "reason": "cross-spawn 7.0.6 -> 7.1.2 production transitive dependency update (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh)",
+      "result": {
+        "command": "OSV_REALTIME_PROCESS=1 npm run test:research -- --project real-time-process",
+        "runtime": {
+          "node": "v26.12.1",
+          "platform": "darwin",
+          "arch": "arm64"
+        },
+        "runs": 3,
+        "testFiles": 3,
+        "testsPassedPerRun": 8,
+        "failed": 0,
+        "observationsMatched": true,
+        "sourceFingerprintsMatched": true,
+        "note": "Before this update one run of the same command on the same machine, at a load average of about 4.0, failed only the two record-comparison tests, both at the package-lock.json fingerprint; the other 6 of 8 tests passed. package.json was unchanged. After the update, a first series of three consecutive runs at load averages of about 4.1 to 4.6 passed all 8 tests. After this entry's date was corrected, two further runs at a load average of about 4.6 failed 4 of 8 tests in the first and at least 2 in the second in timing-dependent process scenarios (for example a participant observed at completing instead of decision-recorded). After the load dropped to about 3.3 to 3.8, three consecutive runs matched the recorded observations and fingerprints; these are the three runs recorded here. An earlier attempt to start the baseline run from a background load-wait loop never started the tests and was stopped. Recorded process observations are unchanged; all adoption flags remain false."
       }
     }
   ],
