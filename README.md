@@ -49,7 +49,7 @@ Packages with `dist.type: "path"` are local code: they are excluded before build
   - Set `OSV_MCP_AUTO_DOWNLOAD=0` to disable the automatic download
   - Set `OSV_MCP_PREFER_DOWNLOAD=1` to always use the verified downloaded binary instead of one on `PATH` (recommended for production)
   - The pinned version is osv-scanner 2.7.1. Its binary is cached in `~/.cache/osv-scanner-mcp/v2.7.1/`; directories of earlier versions (such as `v2.7.0/` and `v2.4.0/`) are no longer used and can be deleted
-- By default, scans, `suggest_fix`, and `explain_vulnerability` access the network. Vulnerabilities are looked up in the OSV database (`api.osv.dev`). Scanning `requirements.txt` also connects to deps.dev (`api.deps.dev`) to resolve transitive dependencies. Maven POMs are scanned using local declarations and verified local parents. [Offline mode](#offline-mode-and-database-preparation-source-checkout) uses pre-downloaded local databases
+- By default, scans, `suggest_fix`, and `explain_vulnerability` access the network. Vulnerabilities are looked up in the OSV database (`api.osv.dev`). Scanning `requirements.txt` also connects to deps.dev (`api.deps.dev`) to resolve transitive dependencies. Maven POMs are scanned using local declarations and verified local parents. [Offline mode](#offline-mode-and-database-preparation) uses pre-downloaded local databases
 
 ## Setup
 
@@ -210,36 +210,68 @@ As an additional layer of defense, you can limit what the server can read and wr
 - On macOS and Windows, `--allow-addons` is also required for the trusted Koffi native binding used to verify the path of an open file handle. Native code is outside Node's permission sandbox. On Linux, use `--allow-fs-read=/proc/self/fd` instead; `/proc` must be mounted. The separate `cache` command needs `--allow-addons` on Linux as well, for its native update lock. If the OS cannot verify the opened object, boundary-protected reads fail closed. Keep OS-level isolation when scanning in a stronger sandbox.
 - If a required permission is missing, the server prints a warning to stderr at startup, and scans return `permission_denied` (naming the missing permission and the path)
 
-### Offline mode and database preparation (source checkout)
+<a id="offline-mode-and-database-preparation-source-checkout"></a>
 
-Build this checkout, then explicitly prepare complete public ecosystem databases on a connected machine:
+### Offline mode and database preparation
+
+The published `osv-scanner-mcp@0.27.2` package and OSV-Scanner 2.7.1 were verified with official Maven and npm databases on macOS arm64, Linux arm64, and Linux x64 under emulation. The Maven runs covered Node 22.13.0, 24.18.0 and 26.12.1. The npm runs used Node 26.12.1 and checked scanning, local fix-candidate rechecks, and ID and alias lookups with index reuse. The validation blocked network access and reads from all seven original preparation locations. [Maven package validation](docs/OFFLINE_PACKAGE_VALIDATION.md#v0272-package-revalidation-2026-12-04) · [npm package validation](docs/OFFLINE_NPM_VALIDATION.md#published-v0272-with-the-official-npm-db-2026-12-04)
+
+#### Prepare and transfer the installation
+
+On a connected machine matching the target OS and architecture, use a checkout that includes the validation runner and the v0.27.2 dependency lock. Run `npm ci` in that checkout before following the [transfer kit preparation steps](docs/OFFLINE_NPM_VALIDATION.md#reproduction-1) to verify the published tarball and cache its locked runtime dependencies. The npm kit preparation command takes a cache containing only the npm DB. For a deployment with multiple DBs, prepare the kit with that single DB and transfer the deployment's complete cache separately using the [database steps below](#prepare-and-refresh-the-databases).
+
+Transfer the following files together and preserve their relative paths.
+
+- `application.tgz`, `consumer/package.json`, and `consumer/package-lock.json`. The consumer lock refers to `../application.tgz`.
+- The complete `npm-cache/`, including Koffi's native package for the target. Include `tooling/npm/` and the target Node executable under `runtimes/` if you will use the supplied tooling. Provision any system libraries the runtime needs, such as `libatomic1` for the tested Node 26.12.1 builds on Debian 12.
+- The target OSV-Scanner 2.7.1 executable (`scanner/osv-scanner` in the verified kit). The [transfer kit](docs/OFFLINE_PACKAGE_VALIDATION.md#reproduction) records the executable and package checksums in `kit.json`.
+- The complete database directory, including `manifest.json` and `objects/` with the referenced ZIPs. Use the separate deployment cache here if you prepared more than one DB. The database preparation command downloads only the databases.
+
+On the disconnected machine, install into the `consumer/` directory using the Node and npm copied into the kit.
 
 ```bash
-npm ci
-npm run build
-node dist/index.js cache --ecosystems npm,PyPI --directory /absolute/offline-cache
+cd /opt/osv-kit/consumer
+../runtimes/v26.12.1/bin/node ../tooling/npm/bin/npm-cli.js \
+  ci --offline --omit=dev --ignore-scripts --no-audit --no-fund --engine-strict \
+  --cache /opt/osv-kit/npm-cache
 ```
 
-The preparation command contacts only `https://osv-vulnerabilities.storage.googleapis.com/<ecosystem>/all.zip`. It reads no project files and does not send package names or versions. Supported databases: `Maven`, `npm`, `PyPI`, `Go`, `crates.io`, `Packagist`, `NuGet`. Select every ecosystem your scan needs. Refresh with the same command; partial updates preserve other selected databases. Preparation is refused while `OSV_MCP_OFFLINE` is enabled.
+#### Prepare and refresh the databases
 
-Transfer the **entire cache directory**, including `manifest.json` and `objects/`, to the disconnected machine. Also provision the server and its dependencies and an OS/architecture-compatible OSV-Scanner binary; the DB preparation command does not download these. Offline scanning was verified with OSV-Scanner **2.7.0**, the version pinned at the time; the offline harnesses have not yet been re-run with the current pin, 2.7.1. Existing native OSV cache directories are not imported automatically.
+Run the installed v0.27.2 CLI on the connected machine for both initial preparation and refresh. The following command maintains an npm and Maven cache.
 
-For example, start an already installed server with these environment settings in your MCP client:
-
-```json
-{
-  "command": "node",
-  "args": ["/opt/osv-scanner-mcp/dist/index.js"],
-  "env": {
-    "OSV_MCP_OFFLINE": "1",
-    "OSV_MCP_OFFLINE_DB_DIR": "/opt/offline-cache",
-    "OSV_SCANNER_PATH": "/opt/bin/osv-scanner",
-    "OSV_MCP_ALLOWED_ROOT": "/projects"
-  }
-}
+```bash
+unset OSV_MCP_OFFLINE
+node /opt/connected-install/node_modules/osv-scanner-mcp/dist/index.js \
+  cache --ecosystems npm,Maven --directory /srv/osv/offline-cache
 ```
 
-Using `npx` on a disconnected host can still require an npm package download; provision the application first. If `OSV_SCANNER_PATH` is unset, offline mode can reuse a checksum-verified cached binary but never downloads one, regardless of the automatic-download setting.
+The `cache` command fetches complete DB ZIPs from `https://osv-vulnerabilities.storage.googleapis.com/<ecosystem>/all.zip` without reading project files or sending package names or versions. Supported ecosystems are `Maven`, `npm`, `PyPI`, `Go`, `crates.io`, `Packagist`, and `NuGet`. Select the DBs your deployment needs. Refreshes of a subset preserve the other DBs and their existing download times. Prepare and refresh with `OSV_MCP_OFFLINE` unset. Use this command to create the server's cache even if you already have a native OSV-Scanner cache.
+
+After `cache` exits successfully, transfer the updated `manifest.json` and `objects/` together into a new directory on the disconnected machine. Point `OSV_MCP_OFFLINE_DB_DIR` at that complete directory and restart the server to switch over. Refresh before the DBs reach the configured maximum age (`OSV_MCP_OFFLINE_MAX_AGE_HOURS`, 168 hours by default). Check `offline_database.databases` in a tool response for the selected download times and SHA-256 digests.
+
+#### Start the server and allow time for the first lookup
+
+Point the MCP client directly at the installed server. In Codex, add the following to `~/.codex/config.toml`.
+
+```toml
+[mcp_servers.osv-scanner]
+command = "/opt/osv-kit/runtimes/v26.12.1/bin/node"
+args = ["/opt/osv-kit/consumer/node_modules/osv-scanner-mcp/dist/index.js"]
+tool_timeout_sec = 300
+
+[mcp_servers.osv-scanner.env]
+OSV_MCP_OFFLINE = "1"
+OSV_MCP_OFFLINE_DB_DIR = "/opt/osv-kit/database"
+OSV_SCANNER_PATH = "/opt/osv-kit/scanner/osv-scanner"
+OSV_MCP_ALLOWED_ROOT = "/projects"
+```
+
+JSON-based clients can use the same `command`, `args`, and `env` values and set the tool timeout in the client. `npx` can try to download the application. Direct startup uses the installed package. If `OSV_SCANNER_PATH` is unset, offline mode can reuse a checksum-verified cached binary and skips binary downloads.
+
+With the complete npm DB, the initial `explain_vulnerability` lookup took about 66 seconds on macOS arm64, 103 seconds on Linux arm64 and 84 seconds on Linux x64 under emulation. The repeated ID and alias lookups took under one second in those runs. Set the MCP client's tool timeout above the server's 120-second lookup limit, for example `tool_timeout_sec = 300` in Codex. That setting gives the client time to receive the response, including `scan_timeout` if the server reaches its limit. Index reuse applies within the same server process and DB generation. [Measured npm lookup times](docs/OFFLINE_NPM_VALIDATION.md#package-results) · [Linux x64 retest](docs/OFFLINE_NPM_VALIDATION.md#linux-x64-retest)
+
+#### Offline results and limits
 
 `scan_project`, `scan_java_project`, `scan_java_artifact`, `scan_sbom` and the scanning part of `suggest_fix` use the local DB. Responses include `offline_database` with download timestamps, SHA-256 digests and a snapshot warning. Missing, unreadable, expired or corrupted cache data fails the scan instead of returning a clean result. Each scan uses verified private copies, so a concurrent refresh cannot change its DB bytes. Online output is unchanged.
 
@@ -251,7 +283,7 @@ Each candidate scan verifies the required ecosystem DB and must match the projec
 
 The first completed lookup for a DB generation validates the entire archive set and can build an in-memory ID/alias index. Later lookups in the same server process can read matching records directly. Each lookup still checks the current manifest, the age of every prepared DB and the SHA-256 of every private ZIP copy. A new DB generation or a server restart requires a full lookup to build the index again. With two official npm snapshots, the measured JS heap plus ArrayBuffers grew by about 29 MiB after GC and the process peaked at 219–291 MiB RSS during generation replacement across six sequential runs on macOS arm64. See [index memory measurements](docs/OFFLINE_NPM_VALIDATION.md#full-read-and-index-build-rss-controls-on-the-current-reader-2026-11-25) for the workload and synthetic size estimates.
 
-Local explanations scan all ZIP entries, using pinned `yauzl` 3.4.0 with lazy ZIP/ZIP64 reading plus size and CRC checks. The reader verifies the central directory's declared count, full byte span and adjacency to the end record before accepting search completion. Limits per lookup: 4 MiB per record, 2 GiB expanded data, 500,000 entries, 20 distinct matching IDs, 16 MiB matching-record bytes, 64 nesting levels for full-record digest comparison, and 120 seconds. A call-local digest table covers every record ID, including copies encountered before an alias match, within the entry limit; full nonmatching record bodies are not retained. Malformed or duplicate entries, inconsistent records, timeout or exhausted limits are errors rather than partial results or a local miss. Freshness and the time budget are checked again after cleanup. The existing explanation field truncation limits still apply. Local searches share `OSV_MCP_MAX_CONCURRENT_SCANS` capacity with native scans and reserve it before DB copying. Aliases need not have the OSV ID format (the official npm DB contains some that do not); they only match the requested ID exactly. No persistent ID index is built, so large/multiple databases can make each lookup slower than an online request: with the complete npm DB (about 230,000 records) each lookup took about 24 seconds on macOS arm64.
+A full local lookup reads all ZIP entries using pinned `yauzl` 3.4.0 with lazy ZIP/ZIP64 reading plus size and CRC checks. The reader verifies the central directory's declared count, full byte span and adjacency to the end record before accepting search completion. Limits per lookup include 4 MiB per record, 2 GiB expanded data, 500,000 entries, 20 distinct matching IDs, 16 MiB matching-record bytes, 64 nesting levels for full-record digest comparison, and 120 seconds. With multiple archives, a call-local digest table detects conflicting copies of the same ID, including copies encountered before an alias match. Malformed or duplicate entries, inconsistent records, timeout or exhausted limits return an error. The tool checks freshness and the time budget again after cleanup and applies the existing explanation field limits. Local searches share `OSV_MCP_MAX_CONCURRENT_SCANS` capacity with native scans and reserve it before DB copying. Aliases only match the requested ID exactly and may have non-OSV formats.
 
 The operator-produced manifest is trusted configuration; SHA-256 detects transfer/copy corruption, not an independent signature on the OSV database. DB ZIPs are limited to 512 MiB each, the object cache to 2 GiB and 128 objects, and project lockfile preflight to 16 MiB/file and 64 MiB/scan. A private per-scan DB snapshot may additionally use up to 2 GiB of temporary space, and the native matcher needs memory to load it. Each refresh first removes objects that the currently selected manifest no longer references (older generations and leftovers of failed refreshes) and interrupted `.download-*` files, so at most the selected and the newly downloaded generations remain. A scan that started before two consecutive refreshes may then fail because its database was removed; it never succeeds with missing data, and rerunning it uses the new database. Other unknown files in `objects/` are never removed and make the refresh fail. Read-only cache use is supported; refresh requires write access.
 
@@ -1002,7 +1034,7 @@ Design notes and open items are in [docs/DESIGN_TODO.md](docs/DESIGN_TODO.md) (i
 - [x] `explain_vulnerability`: vulnerability details (OSV API online; ID/alias lookup in local databases offline)
 - [x] npm package (`npx osv-scanner-mcp`)
 - [x] Automatic OSV-Scanner download (with checksum verification)
-- [x] Offline scans, suggestions, candidate rechecks and explanations with explicit ecosystem DB preparation (source checkout)
+- [x] Offline scans, suggestions, candidate rechecks and explanations with explicit ecosystem DB preparation
 - [x] Gradle support (lockfile approach)
 - [x] `scan_java_artifact`: JAR/WAR scanning (for projects without a lockfile, or with only shaded/fat JARs)
 - [x] `scan_project`: scans Java / JavaScript / Python / Go lockfiles together
