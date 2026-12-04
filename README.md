@@ -218,7 +218,7 @@ The published `osv-scanner-mcp@0.27.2` package and OSV-Scanner 2.7.1 were verifi
 
 #### Prepare and transfer the installation
 
-On a connected machine matching the target OS and architecture, use a checkout that includes the validation runner and the v0.27.2 dependency lock. Run `npm ci` in that checkout before following the [transfer kit preparation steps](docs/OFFLINE_NPM_VALIDATION.md#reproduction-1) to verify the published tarball and cache its locked runtime dependencies. The npm kit preparation command takes a cache containing only the npm DB. For a deployment with multiple DBs, prepare the kit with that single DB and transfer the deployment's complete cache separately using the [database steps below](#prepare-and-refresh-the-databases).
+On a connected machine matching the target OS and architecture, use a checkout that includes the validation runner and the v0.27.2 dependency lock. Run `npm ci` in that checkout before following the [transfer kit preparation steps](docs/OFFLINE_NPM_VALIDATION.md#published-v0272-reproduction) to verify the published tarball and cache its locked runtime dependencies. The npm kit preparation command takes a cache containing only the npm DB. For a deployment with multiple DBs, prepare the kit with that single DB and transfer the deployment's complete cache separately using the [database steps below](#prepare-and-refresh-the-databases).
 
 Transfer the following files together and preserve their relative paths.
 

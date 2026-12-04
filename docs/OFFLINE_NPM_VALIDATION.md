@@ -111,6 +111,8 @@ The new failure-report tests exercise each explanation stage and check that comp
 
 The review also ran the unchanged harness CLI in the isolated Linux x64 container with a synthetic MCP server, package and local DB. The server returned `scan_timeout` at the alias lookup. The CLI wrote a `failed` record and exited 1. The saved JSON retained the two completed ID lookups and recorded `lookup: alias`, `requested_id: CVE-2021-23337` and `error_kind: scan_timeout`. The fixture paths in the injected error message and detail were absent from the JSON. This run tested failure reporting with an injected response.
 
+<a id="published-v0272-reproduction"></a>
+
 ### Reproduction
 
 On a connected machine matching the target OS and architecture, use the v0.27.2 production lock and provision the matching Node and scanner executables. Fetch the npm archive and its separate integrity pin, then prepare the ZIP and a fresh kit.
@@ -166,6 +168,8 @@ The published v0.27.2 package ran on macOS arm64 with Node 26.12.1. The installe
 Each expiry control copied the same ZIP bytes and changed only one manifest download timestamp to 192 hours before the test. Each used a fresh process and looked up a record from the other, still-fresh ecosystem. The MCP error used `scan_failed` for both cases. The message named the affected ecosystem and described the timestamp as expired or in the future. The control timestamps establish that these refusals were due to expiry. The Maven lookup followed the cold npm lookup in the same process.
 
 The review repeated the check on macOS arm64 with the same published package and the same two ZIP hashes. The cold lookup completed in 26.042 s, and the following Maven lookup took 0.487 s. The expiry controls again named Maven and npm respectively. The review also exercised the harness with a test MCP server that injected a JSON-RPC error. The report retained the failed lookup and both controls, and the harness exited with status 1. [Review run record](validation/offline-mixed-npm-maven-v0.27.2-review-2026-12-04.json)
+
+The two records were produced by different revisions of the validation script. The review record's `runner_sha256` (`e27b7bff…`) matches the committed [validation script](../scripts/validate-offline-mixed-db.mjs). The first record's `runner_sha256` (`cbfac178…`) matches no committed revision; it was produced by an earlier revision of the script that was not committed. Its measured values are kept as recorded.
 
 ### Reproduce the mixed-cache check
 
