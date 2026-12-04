@@ -99,6 +99,20 @@ The first transfer encountered host disk exhaustion and a Docker filesystem I/O 
 
 Review repeated both disconnected runs using the same transferred kits and isolation settings. Each new record matched its saved record after excluding only the run timestamp. All 49 package-validation regression tests passed during review.
 
+## v0.27.2 package revalidation (2026-12-04)
+
+The public `osv-scanner-mcp@0.27.2` archive matched the SHA-512 integrity obtained separately from npm. The archive built with `npm run build` and `npm pack --ignore-scripts` from `cb4a175` matched it byte for byte. Both are 431,091 bytes with SHA-256 `6beb5b812e77168a685eecb8a068fcc652696417e3d379a0990c770306bb5f3e`. Each target runs one installation matrix for those shared bytes and compares all 145 installed application files against the archive. [Published package](https://www.npmjs.com/package/osv-scanner-mcp/v/0.27.2)
+
+The matrices use pinned OSV-Scanner 2.7.1 and the same complete official Maven snapshot acquired at `2026-12-04T10:51:35.607Z`. The snapshot is 10,586,445 bytes with SHA-256 `229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e`. The runner binds the archive, the production lock, the scanner and the Node executables to the transfer kit. The scanner executables match the SHA-256 pins in `binaryDownloader.ts`. [OSV-Scanner 2.7.1](https://github.com/google/osv-scanner/releases/tag/v2.7.1)
+
+The [macOS arm64 record](validation/offline-package-macos-arm64-v0.27.2-2026-12-04.json) covers Node 22.13.0, 24.18.0 and 26.12.1. All 18 MCP calls completed using npm 11.20.0 and initially empty installations. `scan_project`, `scan_java_project` and `scan_sbom` agreed on eight advisories for Log4j Core 2.14.1. `suggest_fix` returned 2.25.4 after a `clean` local recheck. `explain_vulnerability` returned the same detail hash for the GHSA ID and CVE alias. Node 20.19.6 returned `EBADENGINE`, an empty npm cache returned `ENOTCACHED`, and removing `yauzl` prevented startup. The macOS profile returned `EPERM` on all four TCP probes and all seven original-path probes. This was a same-user run.
+
+The [Linux arm64 record](validation/offline-package-linux-arm64-v0.27.2-2026-12-04.json) and the [Linux x64 record](validation/offline-package-linux-x64-v0.27.2-2026-12-04.json) cover the same Node versions, with npm 11.16.0 on Debian 12 and `libatomic1` 12.2.0-14+deb12u1. The x64 container ran under emulation on the arm64 host. Each run used UID 1000, dropped capabilities, a read-only root filesystem, `--network none`, and the IPv4/IPv6 denial profile. Both TCP probes returned `EPERM` for all four Node runtimes on each architecture. The seven original-path probes returned `EACCES` in each container. All 54 MCP calls across the three platforms produced matching recorded results, and each platform reproduced the engine, empty-cache and missing-dependency refusals.
+
+In separate connected runs on both Linux architectures, a fresh install of the same package under Node 26.12.1 loaded Koffi 3.3.8 and resolved libc `flock`. The installed `cache` command fetched the official Maven ZIP and exited successfully. The stored ZIP matched the manifest size and SHA-256, `.update.guard` remained present, and the `update.lock` marker was removed. These connected runs produced the same ZIP bytes as the disconnected inputs, with their own acquisition timestamps. The Linux cache reproduction commands below were rerun on both architectures during review and passed the same checks. [Archive comparison and Linux cache CLI evidence](validation/offline-package-v0.27.2-comparison-2026-12-04.json)
+
+The first preparation hit host disk exhaustion and Docker filesystem I/O errors. A compact source bundle, a single transfer kit per platform for the identical archives, and fresh Docker volumes were used for the completed run after Docker recovered. The source-side checks passed 167 product tests in six files, 104 package and Maven research tests in two files, type checking and the build. The raw runner records bind the 167-test report by digest and passed a check for absolute paths.
+
 ## Reproduction
 
 Use a fresh kit directory on a connected machine matching the disconnected target's OS/architecture, with the checkout's development dependencies already installed. Provision and verify the desired Node executables and native scanner, then prepare a complete Maven DB with the existing cache command. The preparation runner builds/packs this checkout and downloads only the locked runtime dependency archives; it never runs dependency installation scripts.
@@ -118,6 +132,8 @@ node scripts/validate-offline-package.mjs prepare \
 ```
 
 The `prepare` mode requires 22.13.0 plus representative 24/26 executables and a Node 20 negative control. To test a published package archive, obtain it with `npm pack <package>@<version> --ignore-scripts` and obtain the expected SHA-512 value separately with `npm view <package>@<version> dist.integrity --registry https://registry.npmjs.org`. Add `--package-tarball /absolute/package.tgz --package-integrity "$registry_integrity"` to `prepare` using a checkout with the matching production lock. The runner stores relative paths for the copied executables, a local `file:../application.tgz` dependency, npm itself and all other inputs. `kit.json` records the source/config hashes, expected package files and transfer-input digests. Run mode verifies the transferred runner itself against the prepared source hash, verifies the inputs, and copies the cache into its disposable working directory so repeat runs do not mutate the kit.
+
+For the v0.27.2 comparison, pack `cb4a175` locally with `npm run build` and `npm pack --ignore-scripts`. Put the npm registry archive and the local archive in separate directories. Verify the registry archive against the separately obtained integrity value, then compare the two archives with `cmp` before using one kit per platform. Use the same Maven cache directory for each preparation. A new download gets a new acquisition timestamp and may have different advisory contents.
 
 Copy the entire kit to another location/machine. The standalone runner then needs only the kit; it can run from an unrelated working directory. A regression JSON report is optional and must be separately transferred if `--test-report` is used. The final recorded run supplied the passing source-side report.
 
@@ -168,3 +184,34 @@ For actual deployment, use the kit's consumer manifest/lock and `application.tgz
 ```
 
 Run this from `kit/consumer`, then launch its installed binary with the selected Node on PATH and explicit `OSV_SCANNER_PATH`, `OSV_MCP_OFFLINE=1`, `OSV_MCP_OFFLINE_DB_DIR` and `OSV_MCP_ALLOWED_ROOT`. The `run` mode demonstrates these settings and the empty-install procedure automatically. A package tarball alone is insufficient: retain the compatible native optional dependency, lock, complete npm cache, scanner and DB when transferring.
+
+To repeat the separate Linux cache check, use the fresh installation procedure above on the connected target. Run these checks in the installed consumer directory with the supplied Node 26.12.1 on PATH. The checks cover a successful connected update.
+
+```bash
+(
+  set -eu
+  unset OSV_MCP_OFFLINE
+  node --input-type=module -e 'import koffi from "koffi"; koffi.load(null).func("int flock(int fd, int operation)")'
+  package_cache_check_dir=$(mktemp -d)
+  trap 'rm -rf "$package_cache_check_dir"' EXIT
+  node ./node_modules/.bin/osv-scanner-mcp cache --ecosystems Maven --directory "$package_cache_check_dir"
+  test -f "$package_cache_check_dir/.update.guard"
+  test ! -e "$package_cache_check_dir/update.lock"
+  node --input-type=module - "$package_cache_check_dir" <<'JS'
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const directory = process.argv[2];
+const manifest = JSON.parse(readFileSync(join(directory, 'manifest.json'), 'utf8'));
+assert.equal(manifest.databases.length, 1);
+const [maven] = manifest.databases;
+assert.equal(maven.ecosystem, 'Maven');
+assert.match(maven.sha256, /^[a-f0-9]{64}$/);
+const zip = readFileSync(join(directory, 'objects', maven.sha256 + '.zip'));
+assert.equal(zip.length, maven.bytes);
+assert.equal(createHash('sha256').update(zip).digest('hex'), maven.sha256);
+JS
+)
+```

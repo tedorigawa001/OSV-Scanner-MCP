@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "source_commit": "cb4a17550f47e9ff07dac1e76e87c68977ec00ac",
+  "application": {
+    "package": "osv-scanner-mcp",
+    "version": "0.27.2",
+    "registry_url": "https://registry.npmjs.org/osv-scanner-mcp/-/osv-scanner-mcp-0.27.2.tgz",
+    "registry_integrity": "sha512-CPUt/QRET+fkzcPRlk/f57HLOwkfJZKzjKvzie2PmYiL+tprvOWtiyULzjJaB6VrM7gfGDZGol98SY76BqWRNg==",
+    "registry_and_checkout_bytes_equal": true,
+    "bytes": 431091,
+    "sha256": "6beb5b812e77168a685eecb8a068fcc652696417e3d379a0990c770306bb5f3e"
+  },
+  "offline_records": {
+    "macos-arm64": {
+      "record": "offline-package-macos-arm64-v0.27.2-2026-12-04.json",
+      "sha256": "47716d2f74dc94eaf5dfed8629e197d39ce54c19dd7cd7885c3b98941159f75e"
+    },
+    "linux-arm64": {
+      "record": "offline-package-linux-arm64-v0.27.2-2026-12-04.json",
+      "sha256": "bf696306f8f5e7a9f5fa7a358331e5714fcb486c662f529413cee12a85d790cd"
+    },
+    "linux-x64": {
+      "record": "offline-package-linux-x64-v0.27.2-2026-12-04.json",
+      "sha256": "0869fe7fb7e7b9f1c78680eb3381fa92f8edafece5b7af9b20a3dbb76ef1fcc1"
+    }
+  },
+  "connected_linux_cache_cli": {
+    "linux-arm64": {
+      "runtime": {
+        "platform": "linux",
+        "arch": "arm64",
+        "version": "v26.12.1",
+        "koffi": "3.3.8",
+        "flock": true
+      },
+      "install_scripts": false,
+      "cache_cli_exit_code": 0,
+      "database_sha256_and_size_matched": true,
+      "guard_file_present": true,
+      "update_marker_removed": true,
+      "output": {
+        "status": "ready",
+        "schema": 1,
+        "databases": [
+          {
+            "ecosystem": "Maven",
+            "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e",
+            "bytes": 10586445,
+            "downloaded_at": "2026-12-04T10:57:40.152Z",
+            "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+          }
+        ]
+      }
+    },
+    "linux-x64": {
+      "runtime": {
+        "platform": "linux",
+        "arch": "x64",
+        "version": "v26.12.1",
+        "koffi": "3.3.8",
+        "flock": true
+      },
+      "install_scripts": false,
+      "cache_cli_exit_code": 0,
+      "database_sha256_and_size_matched": true,
+      "guard_file_present": true,
+      "update_marker_removed": true,
+      "output": {
+        "status": "ready",
+        "schema": 1,
+        "databases": [
+          {
+            "ecosystem": "Maven",
+            "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e",
+            "bytes": 10586445,
+            "downloaded_at": "2026-12-04T10:58:26.040Z",
+            "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+          }
+        ]
+      }
+    }
+  }
+}
