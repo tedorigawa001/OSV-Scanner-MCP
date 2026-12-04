@@ -4,9 +4,38 @@ import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {expect, it} from 'vitest';
 // @ts-ignore Executable validation artifact, separate from the shipped server.
-import {productionConsumerLock, checkArchiveIntegrity, checkInstalledFiles, checkPackedMetadata, checkPackageScan, checkMatrix, checkShutdown, main, packageScope} from '../../../scripts/validate-offline-package.mjs';
+import {productionConsumerLock, checkArchiveIntegrity, checkInstalledFiles, checkPackedMetadata, checkPackageScan, checkMatrix, checkNpmIndexCoverage, checkShutdown, main, packageScope} from '../../../scripts/validate-offline-package.mjs';
 
 const copy = <T>(value: T): T => structuredClone(value);
+
+const indexReader = 'file:///installed/dist/osv/offlineRecord.js';
+const indexStatements = ['cachedIndex = draft;', 'indexed = candidates;',
+  'const archive = zip;\n                    for (; location?.database === database;', 'const names = new Set();'];
+const coveredSource = [...indexStatements, 'const archive = zip;\nzip = undefined;'].join('\n');
+function indexReport() {
+  const ranges = [{startOffset: 0, endOffset: coveredSource.length, count: 3}, ...indexStatements.map((text, i) => {
+    const startOffset = coveredSource.indexOf(text);
+    return {startOffset, endOffset: startOffset + text.length, count: [1, 2, 2, 1][i]!};
+  })];
+  return {result: [{url: indexReader, functions: [{functionName: 'readOfflineVulnerability', isBlockCoverage: true, ranges}]}]};
+}
+it('requires one full read and publication followed by two indexed reads of the installed npm reader', () => {
+  expect(checkNpmIndexCoverage(coveredSource, indexReport(), indexReader)).toMatchObject({
+    lookups: 3, publications: 1, full_reads: 1, index_selections: 2, indexed_reads: 2,
+  });
+});
+it.each(['wrong module', 'extra full read', 'no indexed reads', 'missing block', 'extra publication'])('rejects incorrect npm index evidence (%s)', change => {
+  const report = indexReport();
+  const [script] = report.result;
+  const ranges = script!.functions[0]!.ranges;
+  if (change === 'wrong module') script!.url = 'file:///other/offlineRecord.js';
+  if (change === 'extra full read') ranges[4]!.count = 2;
+  if (change === 'no indexed reads') ranges[3]!.count = 0;
+  if (change === 'missing block') ranges.pop();
+  if (change === 'extra publication') ranges[1]!.count = 2;
+  expect(() => checkNpmIndexCoverage(coveredSource, report, indexReader)).toThrow();
+});
+
 const pkg = {name: 'osv-scanner-mcp', version: '0.23.0', dependencies: {runtime: '1.0.0'},
   engines: {node: '>=22.13'}, bin: {'osv-scanner-mcp': 'dist/index.js'}, license: 'Apache-2.0'};
 const source = {lockfileVersion: 3, packages: {'': {name: pkg.name},

@@ -78,6 +78,68 @@ The 41 new harness regressions reject incorrect package/version/relation/declara
 
 This validation establishes same-user macOS arm64 / Node 26.12.1 behavior for an npm lockfile, local candidate queries, CycloneDX input and ID/direct-alias lookup. By itself it does not establish Linux/Windows, all npm package/version combinations, artifact/build completeness, multiple DB generations or concurrency, registry publication/availability of a suggested version, an index/performance improvement (see [Indexed explanation comparison](#indexed-explanation-comparison)), or a memory upper bound. `clean` and 0 records apply only to the selected local snapshot and do not establish application safety or absence of newer advisories. Earlier Go/Maven/package records are preserved at their recorded sources.
 
+## Published v0.27.2 with the official npm DB (2026-12-04)
+
+The [offline package runner](../scripts/validate-offline-package.mjs) accepts `--fixture npm` in `prepare` mode. This workload uses the public `osv-scanner-mcp@0.27.2` tarball, the pinned OSV-Scanner 2.7.1 binary for each target, and Node 26.12.1. The runner transfers the runtime production dependency cache and a complete official npm ZIP. The lodash fixture is scanned from its checked-in files without installing its dependencies. [Published package](https://www.npmjs.com/package/osv-scanner-mcp/v/0.27.2)
+
+The tarball has SHA-256 `6beb5b812e77168a685eecb8a068fcc652696417e3d379a0990c770306bb5f3e` and matches the independent registry SHA-512 integrity pin. The official npm DB ZIP was acquired at `2026-12-04T11:23:47.476Z` and is 223,343,064 bytes with SHA-256 `5369395178228ca015194bbb89673b468f709006789a6acd1cb6b7bf167804b0`.
+
+### Package results
+
+`scan_project` found four advisories for the direct dependency `lodash` 4.17.20. `suggest_fix` reported that the local DB finding on 4.18.0 caused reselection to 4.18.1. The selected version returned `candidate_check: clean` and `candidate_check_source: local_database`, and all four initial advisories were marked `not_affected` for the selected version. The exact ID `GHSA-35jh-r3h4-6jhm`, its repeat, and its alias `CVE-2021-23337` returned matching explanation contents.
+
+| Target | First ID | Repeated ID | Alias | Record |
+|---|---:|---:|---:|---|
+| macOS arm64 | 66.019 s | 0.660 s | 0.381 s | [MCP and coverage evidence](validation/offline-npm-package-macos-arm64-v0.27.2-2026-12-04.json) |
+| Linux arm64 | 103.435 s | 0.774 s | 0.481 s | [MCP and coverage evidence](validation/offline-npm-package-linux-arm64-v0.27.2-2026-12-04.json) |
+
+The first ID call took the full reader and published the index once. The two subsequent calls selected it and took the indexed reader. This sequence follows from the fresh server process, the order of the three calls, and the V8 counts for one publication and two indexed reads in that process. All three used the same DB generation. The runner saves the counts and the installed reader's SHA-256, then removes the raw V8 coverage file with the temporary directory. Each duration includes private ZIP copying, hashing, coverage collection and the MCP response under the original limits.
+
+On macOS, the sandbox returned `EPERM` on the IPv4 TCP probe and all seven original-read probes. The Debian 12 arm64 container ran under UID 1000 with `--network none`, the IPv4/IPv6 denial profile, dropped capabilities and a read-only root filesystem. Its TCP probes both returned `EPERM`, and all seven original reads returned `EACCES`. The runner verified all 145 installed files and the scanner checksum for every successful session. An empty npm cache returned `ENOTCACHED`, and removing `yauzl` prevented startup. The records passed byte-level source and DB checks and contain no absolute paths.
+
+An earlier Linux arm64 run returned an explanation error. The standalone retry completed with the same kit and limits. Linux x64 under emulation passed the offline install, scan and local candidate check, then returned an MCP explanation error. The [x64 failure record](validation/offline-npm-package-linux-x64-v0.27.2-2026-12-04.json) was assembled from the failed assertion and the transferred kit manifest. The specific lookup and error kind are unknown. The recorded proof of index reuse covers the two arm64 targets.
+
+The source-side checks passed 206 product tests, 96 package/npm research tests and 55 Maven research tests, with type checking and the build. The successful package records bind the 96-test report by its SHA-256.
+
+### Reproduction
+
+On a connected machine matching the target OS and architecture, use the v0.27.2 production lock and provision the matching Node and scanner executables. Fetch the npm archive and its separate integrity pin, then prepare the ZIP and a fresh kit.
+
+```bash
+registry_integrity=$(npm view osv-scanner-mcp@0.27.2 dist.integrity --registry https://registry.npmjs.org)
+npm pack osv-scanner-mcp@0.27.2 --registry https://registry.npmjs.org --ignore-scripts --pack-destination /absolute/downloads
+npm run build
+node dist/index.js cache --ecosystems npm --directory /absolute/npm-database
+node scripts/validate-offline-package.mjs prepare --fixture npm \
+  --directory /absolute/kit --database-cache /absolute/npm-database \
+  --package-tarball /absolute/downloads/osv-scanner-mcp-0.27.2.tgz \
+  --package-integrity "$registry_integrity" \
+  --scanner /absolute/osv-scanner --npm-cli /absolute/npm/bin/npm-cli.js \
+  --node /absolute/node26.12.1/bin/node
+```
+
+For the regression summary in the machine record, run `npm run test:research -- --maxWorkers=1 --reporter=json --outputFile=/absolute/regressions.json src/test/osv/offlinePackageValidation.test.ts src/test/osv/offlineNpmValidation.test.ts`. Transfer that report separately and add `--test-report /absolute/transferred-regressions.json` to the disconnected invocation.
+
+Transfer the kit separately from the original inputs. Use the [macOS sandbox or Linux container setup](OFFLINE_PACKAGE_VALIDATION.md#reproduction) to deny network access and reads from the original preparation locations. Use a known existing file or directory for each of the seven denied domains. The same arguments work inside the Linux container with its original inputs mounted read-only inside a root-owned `0700` directory and the transferred kit accessible to UID 1000.
+
+Choose a new `--output` path for every attempt and check the runner's exit status. The runner writes the result file after every check passes. A failed attempt exits nonzero and leaves any previous output at that path in place.
+
+```bash
+sandbox-exec -f /absolute/deny-profile.sb \
+  /absolute/transferred-kit/runtimes/v26.12.1/bin/node \
+  /absolute/transferred-kit/validate-offline-package.mjs run \
+  --kit /absolute/transferred-kit --output /absolute/npm-package-record.json \
+  --denied-path checkout=/absolute/source-checkout/package.json \
+  --denied-path kit=/absolute/kit/kit.json \
+  --denied-path node-install=/absolute/node26.12.1/bin/node \
+  --denied-path npm-cache=/absolute/kit/npm-cache/_cacache/index-v5 \
+  --denied-path npm-db=/absolute/npm-database/manifest.json \
+  --denied-path npm-install=/absolute/npm/bin/npm-cli.js \
+  --denied-path scanner=/absolute/osv-scanner
+```
+
+The runner starts the installed application through its bin entry. It scans the fixture and rechecks the recommended version against the same local DB. In that server process, it asks for one exact advisory ID twice and then its CVE alias. The complete explanation bodies must agree across all three calls after removing the requested ID and match kind. V8 block coverage from the installed reader must show one full read and one index publication, followed by two indexed reads. The runner compares that file's SHA-256 with the archive inventory and records the counts. Coverage collection keeps the installed files unchanged and adds overhead to the recorded request times. [Node.js coverage documentation](https://github.com/nodejs/node/blob/main/doc/api/cli.md#node_v8_coveragedir)
+
 ## Indexed explanation comparison
 
 `explain_vulnerability` keeps one completed index per process. Its key includes the configured cache directory and the ordered list of ecosystem names, download timestamps and ZIP SHA-256 digests. The first lookup checks every archive and builds the index from validated record identities, direct aliases and ZIP entry locations. Publication follows the final deadline and freshness check after private-copy cleanup. The index retains at most one million record-to-ID or record-to-alias mappings and stores ZIP locations and conflict markers. Larger mappings use the full reader; matching IDs with conflicting copies and calls with reduced test limits also use the full reader.

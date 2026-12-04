@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "status": "failed",
+  "record_origin": "manual summary of the runner assertion and transferred kit manifest",
+  "fixture": "npm",
+  "target": "Debian 12 Linux x64 under emulation on an arm64 host",
+  "kit_manifest_sha256": "571bc6ede6e78d6ad5c014428657c4fcba84e8933f10926862db9fa1564297b7",
+  "runtime": {
+    "version": "v26.12.1",
+    "platform": "linux",
+    "arch": "x64",
+    "node": "runtimes/v26.12.1/bin/node",
+    "sha256": "08f12d42fb304468e8ee86247fe686aae5b225836ea65e9d6566c11ae6ba2e8e",
+    "supported": true
+  },
+  "scanner": {
+    "sha256": "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8",
+    "version": "osv-scanner version: 2.7.1"
+  },
+  "package": {
+    "name": "osv-scanner-mcp",
+    "version": "0.27.2",
+    "integrity": "sha512-CPUt/QRET+fkzcPRlk/f57HLOwkfJZKzjKvzie2PmYiL+tprvOWtiyULzjJaB6VrM7gfGDZGol98SY76BqWRNg==",
+    "tarball_sha256": "6beb5b812e77168a685eecb8a068fcc652696417e3d379a0990c770306bb5f3e"
+  },
+  "database_manifest": {
+    "schema": 1,
+    "databases": [
+      {
+        "ecosystem": "npm",
+        "sha256": "5369395178228ca015194bbb89673b468f709006789a6acd1cb6b7bf167804b0",
+        "bytes": 223343064,
+        "downloaded_at": "2026-12-04T11:23:47.476Z",
+        "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+      }
+    ]
+  },
+  "sources": {
+    "scripts/validate-offline-package.mjs": "e8194e64fba5bb7832edd6e16cca0ffe7e69a1787753314b08b33105db69cd89",
+    "src/test/osv/offlinePackageValidation.test.ts": "30c02094ea90e7dfc1916abbd5d465c43eb831d88e87cf5392d1f239794958a3",
+    "package.json": "be112d618087da56bc9d74ae4c6d8cae43e41de98dbfadf744cedfd0226b184d",
+    "package-lock.json": "467ef13a546a38c84fcbfde9689ab5eb409c1c1acc52f35c770bc2d05264aae1",
+    ".github/workflows/ci.yml": "f5229f2167dbddf9afea6b03d238e3899e1a94045d0710deb8518aef0ef23746",
+    "src/test/fixtures/offline-npm/package.json": "a85c5db61baf191f7367ee2a1c50b855a839a9a50da024cd61343cfd656bd1b8",
+    "src/test/fixtures/offline-npm/package-lock.json": "47649136a49d9054a3610c975fc0058b27a40024b6e069564a1f94f554951ec0",
+    "scripts/offline-package-linux-seccomp.json": "384075c3138807c8f280e368029684767bcb8014eee9ada36423a6c1764a57b9"
+  },
+  "completed_checks": [
+    "network and original-read preflight",
+    "offline installation from the empty consumer directory",
+    "installed file inventory",
+    "scan_project result",
+    "suggest_fix result with local candidate recheck"
+  ],
+  "failure": {
+    "phase": "explain_vulnerability",
+    "lookup": null,
+    "observation": "MCP response set isError",
+    "error_kind": null,
+    "runner_exit_code": 1
+  },
+  "success_record_written": false
+}
