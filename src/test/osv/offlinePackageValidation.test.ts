@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {expect, it} from 'vitest';
 // @ts-ignore Executable validation artifact, separate from the shipped server.
-import {productionConsumerLock, checkArchiveIntegrity, checkInstalledFiles, checkPackedMetadata, checkPackageScan, checkMatrix, checkNpmIndexCoverage, checkShutdown, main, packageScope} from '../../../scripts/validate-offline-package.mjs';
+import {productionConsumerLock, checkArchiveIntegrity, checkInstalledFiles, checkPackedMetadata, checkPackageScan, checkMatrix, checkNpmExplanations, checkNpmIndexCoverage, checkShutdown, main, packageScope} from '../../../scripts/validate-offline-package.mjs';
 
 const copy = <T>(value: T): T => structuredClone(value);
 
@@ -34,6 +34,42 @@ it.each(['wrong module', 'extra full read', 'no indexed reads', 'missing block',
   if (change === 'missing block') ranges.pop();
   if (change === 'extra publication') ranges[1]!.count = 2;
   expect(() => checkNpmIndexCoverage(coveredSource, report, indexReader)).toThrow();
+});
+
+const explanationId = 'GHSA-35jh-r3h4-6jhm';
+const explanationAlias = 'CVE-2021-23337';
+function explanationReply(vulnerability_id: string) {
+  return {isError: false, value: {id: explanationId, requested_id: vulnerability_id,
+    matched_by: vulnerability_id === explanationId ? 'id' : 'alias', details: 'same advisory body'}};
+}
+
+it.each([[0, 'first_id', explanationId], [1, 'repeat_id', explanationId], [2, 'alias', explanationAlias]] as const)(
+  'records a typed MCP failure at lookup %i (%s) and keeps the earlier responses', async (stopAt, lookup, requested_id) => {
+    let calls = 0;
+    const report = await checkNpmExplanations(async (name: string, args: {vulnerability_id: string}) => {
+      expect(name).toBe('explain_vulnerability');
+      if (calls++ === stopAt) return {isError: true, value: {error: {kind: 'scan_timeout', message: '/private/work'}}};
+      return explanationReply(args.vulnerability_id);
+    }, () => {});
+    expect(calls).toBe(stopAt + 1);
+    expect(report.explanations).toHaveLength(stopAt);
+    expect(report.explanation_failure).toMatchObject({phase: 'explain_vulnerability', lookup, requested_id,
+      outcome: 'mcp_error', error_kind: 'scan_timeout', elapsed_ms: expect.any(Number)});
+    expect(JSON.stringify(report)).not.toContain('/private/work');
+  });
+
+it('distinguishes a transport failure and an unexpected successful alias response from a typed MCP failure', async () => {
+  const result = await checkNpmExplanations(async () => {throw new Error('transport closed');}, () => {});
+  expect(result.explanation_failure).toMatchObject({lookup: 'first_id', outcome: 'rpc_error', error_kind: null});
+  const malformed = await checkNpmExplanations(async () => ({isError: true, value: {error: {kind: '/private/work'}}}), () => {});
+  expect(malformed.explanation_failure).toMatchObject({lookup: 'first_id', outcome: 'mcp_error', error_kind: null});
+  const changedAlias = await checkNpmExplanations(async (_name: string, args: {vulnerability_id: string}) => {
+    const response = explanationReply(args.vulnerability_id);
+    if (args.vulnerability_id === explanationAlias) response.value.details = 'different body';
+    return response;
+  }, () => {});
+  expect(changedAlias.explanations.map((row: {lookup: string}) => row.lookup)).toEqual(['first_id', 'repeat_id']);
+  expect(changedAlias.explanation_failure).toMatchObject({lookup: 'alias', outcome: 'unexpected_response', error_kind: null});
 });
 
 const pkg = {name: 'osv-scanner-mcp', version: '0.23.0', dependencies: {runtime: '1.0.0'},

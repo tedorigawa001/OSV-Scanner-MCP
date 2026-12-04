@@ -97,9 +97,19 @@ The first ID call took the full reader and published the index once. The two sub
 
 On macOS, the sandbox returned `EPERM` on the IPv4 TCP probe and all seven original-read probes. The Debian 12 arm64 container ran under UID 1000 with `--network none`, the IPv4/IPv6 denial profile, dropped capabilities and a read-only root filesystem. Its TCP probes both returned `EPERM`, and all seven original reads returned `EACCES`. The runner verified all 145 installed files and the scanner checksum for every successful session. An empty npm cache returned `ENOTCACHED`, and removing `yauzl` prevented startup. The records passed byte-level source and DB checks and contain no absolute paths.
 
-An earlier Linux arm64 run returned an explanation error. The standalone retry completed with the same kit and limits. Linux x64 under emulation passed the offline install, scan and local candidate check, then returned an MCP explanation error. The [x64 failure record](validation/offline-npm-package-linux-x64-v0.27.2-2026-12-04.json) was assembled from the failed assertion and the transferred kit manifest. The specific lookup and error kind are unknown. The recorded proof of index reuse covers the two arm64 targets.
+An earlier Linux arm64 run returned an explanation error. The standalone retry completed with the same kit and limits. The first Linux x64 attempt under emulation passed the offline install, scan and local candidate check, then returned an MCP explanation error. The [original x64 failure record](validation/offline-npm-package-linux-x64-v0.27.2-2026-12-04.json) was assembled from the failed assertion and the transferred kit manifest. The specific lookup and error kind from that attempt remain unknown.
 
 The source-side checks passed 206 product tests, 96 package/npm research tests and 55 Maven research tests, with type checking and the build. The successful package records bind the 96-test report by its SHA-256.
+
+### Linux x64 retest
+
+The retest passed on Debian 12.15 x64 under emulation on an arm64 host. It used the same v0.27.2 tarball and exact DB ZIP and preserved the original DB manifest. The Node 26.12.1 and OSV-Scanner 2.7.1 hashes also matched the first x64 attempt. Under UID 1000 with `--network none`, the IPv4/IPv6 socket denial profile and a read-only root filesystem, both TCP probes returned `EPERM` and all seven original-read probes returned `EACCES`.
+
+The fresh offline install matched all 145 packed files. `scan_project` found the same four advisories and `suggest_fix` rechecked lodash 4.18.1 against the local snapshot after rejecting 4.18.0. The first ID, repeated ID and alias completed in **84.127 s**, **0.708 s** and **0.619 s**, respectively. The full explanation bodies matched within the run, and the recorded detail hashes matched the arm64 runs. The installed reader's V8 counts show three lookups, one full read, one index publication, two index selections and two indexed reads. The runner exited 0. [Linux x64 retest record](validation/offline-npm-package-linux-x64-v0.27.2-retest-2026-12-04.json)
+
+The new failure-report tests exercise each explanation stage and check that completed lookups remain in the record after a failure, that transport failures are distinguishable from MCP errors, and that a changed alias response fails. The retest record binds the 155-test research report by SHA-256. The 206 related product tests, type check and build also passed. The successful x64 run leaves the cause of the original x64 failure undetermined.
+
+The review also ran the unchanged harness CLI in the isolated Linux x64 container with a synthetic MCP server, package and local DB. The server returned `scan_timeout` at the alias lookup. The CLI wrote a `failed` record and exited 1. The saved JSON retained the two completed ID lookups and recorded `lookup: alias`, `requested_id: CVE-2021-23337` and `error_kind: scan_timeout`. The fixture paths in the injected error message and detail were absent from the JSON. This run tested failure reporting with an injected response.
 
 ### Reproduction
 
@@ -122,7 +132,7 @@ For the regression summary in the machine record, run `npm run test:research -- 
 
 Transfer the kit separately from the original inputs. Use the [macOS sandbox or Linux container setup](OFFLINE_PACKAGE_VALIDATION.md#reproduction) to deny network access and reads from the original preparation locations. Use a known existing file or directory for each of the seven denied domains. The same arguments work inside the Linux container with its original inputs mounted read-only inside a root-owned `0700` directory and the transferred kit accessible to UID 1000.
 
-Choose a new `--output` path for every attempt and check the runner's exit status. The runner writes the result file after every check passes. A failed attempt exits nonzero and leaves any previous output at that path in place.
+Choose a new `--output` path for every attempt and check the exit status and `results[].status`. An npm explanation failure saves a `failed` result and exits with status 1. The result includes completed lookups and the failed lookup's stage, requested ID, duration, outcome and MCP `error.kind` when available. The runner keeps the raw error message and stack out of the record. Failures before or outside the explanation checks can exit without writing a record.
 
 ```bash
 sandbox-exec -f /absolute/deny-profile.sb \
@@ -139,6 +149,8 @@ sandbox-exec -f /absolute/deny-profile.sb \
 ```
 
 The runner starts the installed application through its bin entry. It scans the fixture and rechecks the recommended version against the same local DB. In that server process, it asks for one exact advisory ID twice and then its CVE alias. The complete explanation bodies must agree across all three calls after removing the requested ID and match kind. V8 block coverage from the installed reader must show one full read and one index publication, followed by two indexed reads. The runner compares that file's SHA-256 with the archive inventory and records the counts. Coverage collection keeps the installed files unchanged and adds overhead to the recorded request times. [Node.js coverage documentation](https://github.com/nodejs/node/blob/main/doc/api/cli.md#node_v8_coveragedir)
+
+To repeat the Linux x64 test with the same snapshot, use the ZIP from Google Cloud Storage generation `1796373216811267` while it remains available, or a byte-identical copy you saved. Verify its length and SHA-256 against the original record. Place the ZIP at `objects/<sha256>.zip` under the prepared DB directory and use the `database_manifest` from the original record as `manifest.json` to preserve the snapshot acquisition time. Keep the deployment's DB age check enabled. [Pinned npm DB generation](https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip?generation=1796373216811267) · [Original Linux x64 record](validation/offline-npm-package-linux-x64-v0.27.2-2026-12-04.json)
 
 ## Indexed explanation comparison
 

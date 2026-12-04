@@ -200,9 +200,12 @@ function networkDenial(node, cwd, env, host) {
   const result = ok(command(node, ['-e', source, host], cwd, env)).stdout.trim();
   assert.ok(['EPERM', 'EACCES'].includes(result), 'OS network denial not demonstrated for ' + host + ': ' + result); return result;
 }
+class RpcTimeout extends Error {}
+
 async function mcp(bin, cwd, env, work) {
   const child = spawn(bin, [], {cwd, env, stdio: ['pipe', 'pipe', 'pipe']});
   let id = 0, stderr = '', outputBytes = 0; const pending = new Map();
+  let explanationFailure;
   const lines = createInterface({input: child.stdout});
   const closed = new Promise(resolve => child.once('exit', (code, signal) => resolve({code, signal})));
   const fail = error => {for (const p of pending.values()) {clearTimeout(p.timer); p.reject(error);} pending.clear();};
@@ -216,7 +219,7 @@ async function mcp(bin, cwd, env, work) {
   });
   const send = value => child.stdin.write(JSON.stringify(value) + '\n');
   const call = (method, params) => new Promise((resolve, reject) => {
-    const next = ++id, timer = setTimeout(() => {pending.delete(next); reject(Error('RPC timeout')); child.kill('SIGKILL');}, 125000);
+    const next = ++id, timer = setTimeout(() => {pending.delete(next); reject(new RpcTimeout('RPC timeout')); child.kill('SIGKILL');}, 125000);
     pending.set(next, {resolve, reject, timer}); send({jsonrpc: '2.0', id: next, method, ...(params ? {params} : {})});
   });
   try {
@@ -228,12 +231,51 @@ async function mcp(bin, cwd, env, work) {
       const response = await call('tools/call', {name, arguments: args});
       return {isError: response.isError === true, value: JSON.parse(response.content[0].text)};
     };
-    return {initialized, tools: names, ...(await work(tool))};
+    const session = await work(tool);
+    explanationFailure = session.explanation_failure;
+    return {initialized, tools: names, ...session};
   } finally {
     child.kill('SIGTERM'); const timer = setTimeout(() => child.kill('SIGKILL'), 5000);
     const outcome = await closed; clearTimeout(timer); lines.close();
-    checkShutdown(outcome);
+    if (explanationFailure) explanationFailure.server_shutdown = outcome;
+    else checkShutdown(outcome);
   }
+}
+
+export async function checkNpmExplanations(tool, checkOffline) {
+  const explanations = [];
+  let detail;
+  for (const [lookup, input, by] of [['first_id', npmAdvisory, 'id'], ['repeat_id', npmAdvisory, 'id'], ['alias', npmAlias, 'alias']]) {
+    const start = performance.now();
+    const failed = (outcome, error_kind = null) => ({explanations, explanation_failure: {
+      phase: 'explain_vulnerability', lookup, requested_id: input, elapsed_ms: performance.now() - start, outcome, error_kind,
+    }});
+    let response;
+    try {
+      response = await tool('explain_vulnerability', {vulnerability_id: input});
+    } catch (error) {
+      return failed(error instanceof RpcTimeout ? 'rpc_timeout' : 'rpc_error');
+    }
+    const elapsed_ms = performance.now() - start;
+    if (response.isError) {
+      const kind = response.value?.error?.kind;
+      return failed('mcp_error', typeof kind === 'string' && /^[a-z][a-z0-9_]{0,63}$/.test(kind) ? kind : null);
+    }
+    try {
+      checkOffline(response.value);
+      const {requested_id, matched_by, ...body} = response.value;
+      assert.equal(body.id, npmAdvisory);
+      assert.equal(requested_id, input);
+      assert.equal(matched_by, by);
+      assert.ok(typeof body.details === 'string' && body.details.length > 0);
+      detail ??= body;
+      assert.deepEqual(body, detail);
+      explanations.push({lookup, requested_id, matched_by, id: body.id, details_sha256: hash(body.details), elapsed_ms});
+    } catch {
+      return failed('unexpected_response');
+    }
+  }
+  return {explanations};
 }
 
 async function npmPackageSession(tool, project, metadata) {
@@ -269,24 +311,8 @@ async function npmPackageSession(tool, project, metadata) {
   assert.deepEqual(candidate.per_cve_detail.map(v => v.id).sort(), ids);
   assert.ok(candidate.per_cve_detail.every(v => v.recommended_status === 'not_affected'));
 
-  const explanations = [];
-  let detail;
-  for (const [lookup, input, by] of [['first_id', npmAdvisory, 'id'], ['repeat_id', npmAdvisory, 'id'], ['alias', npmAlias, 'alias']]) {
-    const start = performance.now();
-    const r = await tool('explain_vulnerability', {vulnerability_id: input});
-    const elapsed_ms = performance.now() - start;
-    assert.equal(r.isError, false);
-    offline(r.value);
-    const {requested_id, matched_by, ...body} = r.value;
-    assert.equal(body.id, npmAdvisory);
-    assert.equal(requested_id, input);
-    assert.equal(matched_by, by);
-    assert.ok(body.details.length > 0);
-    detail ??= body;
-    assert.deepEqual(body, detail);
-    explanations.push({lookup, requested_id, matched_by, id: body.id, details_sha256: hash(body.details), elapsed_ms});
-  }
-  return {vulnerability_count: ids.length, advisory_ids: ids, candidate, explanations, offline_database: scan.value.offline_database};
+  return {vulnerability_count: ids.length, advisory_ids: ids, candidate, offline_database: scan.value.offline_database,
+    ...(await checkNpmExplanations(tool, offline))};
 }
 
 async function run(values) {
@@ -385,6 +411,13 @@ async function run(values) {
       };
       const session = await mcp(bin, cwd, fixture === 'npm' ? {...serverEnv, NODE_V8_COVERAGE: coverageDir} : serverEnv, verify);
       assert.equal(session.initialized.serverInfo.version, proof.package.version);
+      const observation = {runtime: runtime.version, runtime_sha256: runtime.sha256, ...network,
+        install: {status: installed.status, offline: true, ignore_scripts: true, initially_empty: true},
+        packed_files_verified: Object.keys(proof.package.files).length, native_opened_file_probe: {matched: true, crc32: native.crc32}, session};
+      if (session.explanation_failure) {
+        results.push({...observation, status: 'failed'});
+        continue;
+      }
       if (fixture === 'npm') {
         const reports = await readdir(coverageDir);
         assert.equal(reports.length, 1, 'Expected one coverage report from the MCP process');
@@ -398,8 +431,7 @@ async function run(values) {
       const missing = command(node, [bin], cwd, serverEnv, 10000); assert.notEqual(missing.status, 0); assert.match(missing.stderr, /ERR_MODULE_NOT_FOUND/); assert.match(missing.stderr, /yauzl/);
       const empty = join(dir, 'empty-cache'), clean = join(dir, 'empty-consumer'); await cp(join(kit, 'consumer'), clean, {recursive: true});
       const noCache = command(node, installArgs(npm, empty), clean, env); assert.notEqual(noCache.status, 0); assert.match(noCache.stderr, /ENOTCACHED/);
-      results.push({runtime: runtime.version, runtime_sha256: runtime.sha256, status: 'verified', ...network, install: {status: installed.status, offline: true, ignore_scripts: true, initially_empty: true},
-        packed_files_verified: Object.keys(proof.package.files).length, native_opened_file_probe: {matched: true, crc32: native.crc32}, session,
+      results.push({...observation, status: 'verified',
         negative_controls: {missing_dependency: 'ERR_MODULE_NOT_FOUND', empty_npm_cache: 'ENOTCACHED'}});
     }
     let regressions = null;
@@ -414,7 +446,9 @@ async function run(values) {
       denied_original_reads: deniedReads, results, sources: proof.sources, regressions};
     if (values.has('--output')) await json(values.get('--output'), record);
     console.log(JSON.stringify({package: proof.package.version, results: results.map(r => ({runtime: r.runtime, status: r.status, vulnerabilities: r.session?.vulnerability_count,
-      recommended: r.session?.candidate.recommended_upgrade, network_control: r.network_control}))}, null, 2));
+      recommended: r.session?.candidate.recommended_upgrade, network_control: r.network_control,
+      explanation_failure: r.session?.explanation_failure}))}, null, 2));
+    return results.every(r => r.status !== 'failed');
   } finally {await rm(root, {recursive: true, force: true});}
 }
 export async function main(args) {
@@ -444,6 +478,6 @@ export async function main(args) {
     } else assert.ok(values.has('--rejected-node'), 'Missing --rejected-node');
   }
   packageScope(process.platform, process.arch);
-  if (mode === 'prepare') await prepare(values); else await run(values);
+  if (mode === 'prepare') await prepare(values); else return run(values);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href && await main(process.argv.slice(2)) === false) process.exitCode = 1;
