@@ -152,6 +152,42 @@ The runner starts the installed application through its bin entry. It scans the 
 
 To repeat the Linux x64 test with the same snapshot, use the ZIP from Google Cloud Storage generation `1796373216811267` while it remains available, or a byte-identical copy you saved. Verify its length and SHA-256 against the original record. Place the ZIP at `objects/<sha256>.zip` under the prepared DB directory and use the `database_manifest` from the original record as `manifest.json` to preserve the snapshot acquisition time. Keep the deployment's DB age check enabled. [Pinned npm DB generation](https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip?generation=1796373216811267) · [Original Linux x64 record](validation/offline-npm-package-linux-x64-v0.27.2-2026-12-04.json)
 
+## Official npm and Maven DBs in one offline cache (2026-12-04)
+
+The published v0.27.2 package ran on macOS arm64 with Node 26.12.1. The installed `cache --ecosystems npm,Maven` command prepared one manifest and two complete official ZIPs. The npm ZIP was 223,352,111 bytes and the Maven ZIP was 10,586,445 bytes. The npm ZIP was a newer snapshot than the one used in the earlier package-validation runs. Both ZIPs matched the manifest sizes and SHA-256 digests. The disconnected run returned `EPERM` on IPv4 and IPv6 TCP probes and on an attempt to read the original preparation tarball. Both successful responses reported the two DBs and `network_requests: false`. The timers cover each MCP tool call after server startup. The server limit was 120 seconds, and the client waited up to 150 seconds for it to report an error. [Machine record](validation/offline-mixed-npm-maven-v0.27.2-2026-12-04.json)
+
+| Cache | Lookup | Elapsed | Outcome |
+|---|---|---:|---|
+| Both fresh, new server process | npm ID `GHSA-35jh-r3h4-6jhm` | 23.956 s | Completed within 120 s |
+| Both fresh, same server process | Maven ID `GHSA-jfh8-c2jp-5v3q` | 0.528 s | Returned the Maven details |
+| Maven expired, npm fresh | npm ID | 9.35 ms | `scan_failed`, message identifies Maven |
+| npm expired, Maven fresh | Maven ID | 6.09 ms | `scan_failed`, message identifies npm |
+
+Each expiry control copied the same ZIP bytes and changed only one manifest download timestamp to 192 hours before the test. Each used a fresh process and looked up a record from the other, still-fresh ecosystem. The MCP error used `scan_failed` for both cases. The message named the affected ecosystem and described the timestamp as expired or in the future. The control timestamps establish that these refusals were due to expiry. The Maven lookup followed the cold npm lookup in the same process.
+
+The review repeated the check on macOS arm64 with the same published package and the same two ZIP hashes. The cold lookup completed in 26.042 s, and the following Maven lookup took 0.487 s. The expiry controls again named Maven and npm respectively. The review also exercised the harness with a test MCP server that injected a JSON-RPC error. The report retained the failed lookup and both controls, and the harness exited with status 1. [Review run record](validation/offline-mixed-npm-maven-v0.27.2-review-2026-12-04.json)
+
+### Reproduce the mixed-cache check
+
+On the connected preparation machine, install v0.27.2 and run its `cache` command to produce the mixed cache. Transfer the full cache to a new location with the v0.27.2 kit. The script expects `application.tgz` next to the `consumer/` directory and the app installed into `consumer/node_modules`. The mixed cache is a separate input to the script. [Offline installation steps](../README.md#prepare-and-transfer-the-installation)
+
+```bash
+unset OSV_MCP_OFFLINE
+node /absolute/connected/consumer/node_modules/osv-scanner-mcp/dist/index.js \
+  cache --ecosystems npm,Maven --directory /absolute/connected/database
+
+# Copy the validation script into the installed transfer kit and create the report directory.
+cp scripts/validate-offline-mixed-db.mjs /absolute/transferred/
+mkdir -p /absolute/reports
+/usr/bin/sandbox-exec -D ORIGINAL=/absolute/connected \
+  -p '(version 1)(allow default)(deny network*)(deny file-read* (subpath (param "ORIGINAL")))' \
+  /absolute/transferred/runtimes/v26.12.1/bin/node /absolute/transferred/validate-offline-mixed-db.mjs \
+  /absolute/transferred/consumer /absolute/transferred/database /absolute/reports/mixed.json \
+  /absolute/connected/application.tgz
+```
+
+Use a new report file outside the denied directory. The runner requires two fresh DBs at the start. It saves the outcome of the 120-second check, both expiry controls, and hashes of the package, executable and reader. It saves MCP and transport failures in the report and exits nonzero if the fresh lookups or expiry checks fail. The expiry controls use temporary directories and preserve the transferred cache. [Validation script](../scripts/validate-offline-mixed-db.mjs)
+
 ## Indexed explanation comparison
 
 `explain_vulnerability` keeps one completed index per process. Its key includes the configured cache directory and the ordered list of ecosystem names, download timestamps and ZIP SHA-256 digests. The first lookup checks every archive and builds the index from validated record identities, direct aliases and ZIP entry locations. Publication follows the final deadline and freshness check after private-copy cleanup. The index retains at most one million record-to-ID or record-to-alias mappings and stores ZIP locations and conflict markers. Larger mappings use the full reader; matching IDs with conflicting copies and calls with reduced test limits also use the full reader.
