@@ -214,11 +214,11 @@ As an additional layer of defense, you can limit what the server can read and wr
 
 ### Offline mode and database preparation
 
-The published `osv-scanner-mcp@0.27.2` package and OSV-Scanner 2.7.1 were verified with official Maven and npm databases on macOS arm64, Linux arm64, and Linux x64 under emulation. The Maven runs covered Node 22.13.0, 24.18.0 and 26.12.1. The npm runs used Node 26.12.1 and checked scanning, local fix-candidate rechecks, and ID and alias lookups with index reuse. The validation blocked network access and reads from all seven original preparation locations. [Maven package validation](docs/OFFLINE_PACKAGE_VALIDATION.md#v0272-package-revalidation-2026-12-04) · [npm package validation](docs/OFFLINE_NPM_VALIDATION.md#published-v0272-with-the-official-npm-db-2026-12-04)
+The published `osv-scanner-mcp@0.27.2` package and OSV-Scanner 2.7.1 were verified with official Maven and npm databases on macOS arm64, Linux arm64, and Linux x64 under emulation. The Maven runs covered Node 22.13.0, 24.18.0 and 26.12.1. The npm runs used Node 26.12.1 and checked scanning, local fix-candidate rechecks, and ID and alias lookups with index reuse. The validation blocked network access and reads from all seven original preparation locations. [Maven package validation](docs/OFFLINE_PACKAGE_VALIDATION.md#v0272-package-revalidation-2026-12-04) · [npm package validation](docs/OFFLINE_NPM_VALIDATION.md#published-v0272-with-the-official-npm-db-2026-12-04). v0.27.3 changes only the version and the locked `cross-spawn` version, a dependency the server does not run; these package validations have not been rerun with v0.27.3
 
 #### Prepare and transfer the installation
 
-On a connected machine matching the target OS and architecture, use a checkout that includes the validation runner and the v0.27.2 dependency lock. Run `npm ci` in that checkout before following the [transfer kit preparation steps](docs/OFFLINE_NPM_VALIDATION.md#published-v0272-reproduction) to verify the published tarball and cache its locked runtime dependencies. The npm kit preparation command takes a cache containing only the npm DB. For a deployment with multiple DBs, prepare the kit with that single DB and transfer the deployment's complete cache separately using the [database steps below](#prepare-and-refresh-the-databases).
+On a connected machine matching the target OS and architecture, use a checkout of the release you install (for example the `v0.27.3` tag), which includes the validation runner and that release's dependency lock. Run `npm ci` in that checkout before following the [transfer kit preparation steps](docs/OFFLINE_NPM_VALIDATION.md#published-v0272-reproduction) to verify the published tarball and cache its locked runtime dependencies. The npm kit preparation command takes a cache containing only the npm DB. For a deployment with multiple DBs, prepare the kit with that single DB and transfer the deployment's complete cache separately using the [database steps below](#prepare-and-refresh-the-databases).
 
 Transfer the following files together and preserve their relative paths.
 
@@ -238,7 +238,7 @@ cd /opt/osv-kit/consumer
 
 #### Prepare and refresh the databases
 
-Run the installed v0.27.2 CLI on the connected machine for both initial preparation and refresh. The following command maintains an npm and Maven cache.
+Run the installed CLI on the connected machine for both initial preparation and refresh. The following command maintains an npm and Maven cache.
 
 ```bash
 unset OSV_MCP_OFFLINE
