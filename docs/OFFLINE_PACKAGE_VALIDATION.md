@@ -113,6 +113,18 @@ In separate connected runs on both Linux architectures, a fresh install of the s
 
 The first preparation hit host disk exhaustion and Docker filesystem I/O errors. A compact source bundle, a single transfer kit per platform for the identical archives, and fresh Docker volumes were used for the completed run after Docker recovered. The source-side checks passed 167 product tests in six files, 104 package and Maven research tests in two files, type checking and the build. The raw runner records bind the 167-test report by digest and passed a check for absolute paths.
 
+## CI smoke test with a synthetic DB
+
+The Linux CI job builds and packs the checkout, then installs that archive from the transferred production dependency cache with `npm ci --offline`. Docker denies IPv4 and IPv6 sockets and mounts only the prepared kit and the report directory for the disconnected runs. A one-record npm DB is generated locally. The smoke test starts the installed MCP server and looks up the record by ID, repeated ID, and alias. It compares the reported DB metadata and explanation digest against the generated DB. A second run uses the same kit and requests an absent alias after both ID lookups. The job requires a fresh failure JSON with `vulnerability_not_found`, the two completed lookups, and CLI exit status 1. GitHub Actions uploads the reports as `offline-package-smoke-<attempt>` so reruns retain separate results.
+
+Run the same test locally with Docker and Python 3. Choose a report directory that does not yet exist.
+
+```bash
+bash scripts/smoke-offline-package.sh /absolute/offline-package-smoke
+```
+
+The smoke test covers the package, its offline installation, and the local explanation path. The official DB and native OSV-Scanner validation uses the separate procedure below.
+
 ## Reproduction
 
 Use a fresh kit directory on a connected machine matching the disconnected target's OS/architecture, with the checkout's development dependencies already installed. Provision and verify the desired Node executables and native scanner, then prepare a complete Maven DB with the existing cache command. The preparation runner builds/packs this checkout and downloads only the locked runtime dependency archives; it never runs dependency installation scripts.

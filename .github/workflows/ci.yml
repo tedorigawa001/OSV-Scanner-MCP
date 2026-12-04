@@ -72,6 +72,23 @@ jobs:
       - run: npm test -- src/test/utils/openedFilePath.test.ts src/test/utils/exclusiveFileLock.test.ts src/test/osv/offlineCacheRecovery.test.ts
       - run: npm run build
 
+  offline-package:
+    name: Offline npm package smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install and run the packed server without network access
+        run: bash scripts/smoke-offline-package.sh "$RUNNER_TEMP/offline-package-smoke-$GITHUB_RUN_ATTEMPT"
+      - name: Upload offline installation and lookup reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: offline-package-smoke-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/offline-package-smoke-${{ github.run_attempt }}/*.json
+
   osv-scan:
     name: Vulnerability scan (OSV-Scanner)
     permissions:

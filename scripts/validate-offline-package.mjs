@@ -18,6 +18,7 @@ const npmFixtureFiles = ['package.json', 'package-lock.json'];
 const npmDeniedDomains = ['checkout', 'kit', 'node-install', 'npm-cache', 'npm-db', 'npm-install', 'scanner'];
 const npmAdvisory = 'GHSA-35jh-r3h4-6jhm';
 const npmAlias = 'CVE-2021-23337';
+const missingSmokeAlias = 'CVE-2099-99999';
 export async function checkArchiveIntegrity(file, expected) {
   assert.match(expected ?? '', sha512Integrity, 'A SHA-512 package integrity pin is required');
   assert.equal(await archiveIntegrity(file), expected, 'Package tarball differs from the SHA-512 integrity pin');
@@ -106,12 +107,13 @@ export function checkNpmIndexCoverage(source, report, readerUrl) {
 
 function checkFixtureMatrix(fixture, versions) {
   if (fixture === 'npm') assert.deepEqual(versions, ['v26.12.1'], 'Use the recorded Node 26.12.1 runtime for npm');
+  else if (fixture === 'npm-smoke') assert.equal(versions.length, 1, 'Use one runtime for the smoke test');
   else checkMatrix(versions);
 }
 function runtimeInfo(node) {return JSON.parse(ok(command(node, ['-p', 'JSON.stringify({version:process.version,platform:process.platform,arch:process.arch})'])).stdout);}
 function environment(node, root, kit) {
   // No inherited NODE_PATH/NODE_OPTIONS, npm configuration or scanner/cache fallback.
-  return {PATH: dirname(node) + delimiter + '/usr/bin' + delimiter + '/bin', LANG: 'C', TMPDIR: join(root, 'tmp'),
+  return {PATH: dirname(node) + delimiter + '/usr/bin' + delimiter + '/bin', LANG: 'C', HOME: root, TMPDIR: join(root, 'tmp'),
     XDG_CACHE_HOME: join(root, 'xdg-cache'), XDG_STATE_HOME: join(root, 'xdg-state'),
     npm_config_userconfig: join(kit, 'empty.npmrc'), npm_config_globalconfig: join(kit, 'empty-global.npmrc'),
     npm_config_update_notifier: 'false', npm_config_audit: 'false', npm_config_fund: 'false'};
@@ -142,7 +144,7 @@ async function prepare(values) {
   await writeFile(join(kit, 'empty.npmrc'), ''); await writeFile(join(kit, 'empty-global.npmrc'), '');
   await cp(dirname(dirname(npmCli)), join(kit, 'tooling/npm'), {recursive: true});
   const runtimes = [];
-  const runtimePaths = fixture === 'npm' ? nodes : [...nodes, resolve(values.get('--rejected-node'))];
+  const runtimePaths = fixture === 'maven' ? [...nodes, resolve(values.get('--rejected-node'))] : nodes;
   for (const [index, original] of runtimePaths.entries()) {
     const info = runtimeInfo(original); assert.equal(info.platform, process.platform); assert.equal(info.arch, process.arch);
     const target = join('runtimes', info.version, 'bin/node'); await mkdir(dirname(join(kit, target)), {recursive: true});
@@ -150,19 +152,22 @@ async function prepare(values) {
     runtimes.push({...info, node: target, sha256: await image(join(kit, target)), supported: index < nodes.length});
   }
   if (fixture === 'maven') assert.match(runtimes.at(-1).version, /^v20\./, 'Use a Node 20 negative engine control');
-  const scannerPath = join(kit, 'scanner/osv-scanner');
-  await mkdir(dirname(scannerPath)); await cp(await realpath(values.get('--scanner')), scannerPath);
-  await chmod(scannerPath, 0o755);
-  const scanner = {sha256: await image(scannerPath), version: ok(command(scannerPath, ['--version'])).stdout.trim().split('\n')[0]};
+  let scanner = null;
+  if (fixture !== 'npm-smoke') {
+    const scannerPath = join(kit, 'scanner/osv-scanner');
+    await mkdir(dirname(scannerPath)); await cp(await realpath(values.get('--scanner')), scannerPath);
+    await chmod(scannerPath, 0o755);
+    scanner = {sha256: await image(scannerPath), version: ok(command(scannerPath, ['--version'])).stdout.trim().split('\n')[0]};
+  }
   const cache = await realpath(values.get('--database-cache')), db = JSON.parse(await readFile(join(cache, 'manifest.json'), 'utf8'));
-  assert.equal(db.databases.length, 1); assert.equal(db.databases[0].ecosystem, fixture === 'npm' ? 'npm' : 'Maven');
+  assert.equal(db.databases.length, 1); assert.equal(db.databases[0].ecosystem, fixture === 'maven' ? 'Maven' : 'npm');
   await mkdir(join(kit, 'database/objects'), {recursive: true}); await json(join(kit, 'database/manifest.json'), db);
   await cp(join(cache, 'objects', db.databases[0].sha256 + '.zip'), join(kit, 'database/objects', db.databases[0].sha256 + '.zip'));
   assert.equal(await image(join(kit, 'database/objects', db.databases[0].sha256 + '.zip')), db.databases[0].sha256);
   if (fixture === 'npm') {
     await mkdir(join(kit, 'fixture'));
     for (const file of npmFixtureFiles) await cp(join(npmFixture, file), join(kit, 'fixture', file));
-  } else await cp('src/test/fixtures/offline-maven/pom.xml', join(kit, 'pom.xml'));
+  } else if (fixture === 'maven') await cp('src/test/fixtures/offline-maven/pom.xml', join(kit, 'pom.xml'));
   const unpack = await mkdtemp(join(tmpdir(), 'offline-packed-files-'));
   let files;
   try {
@@ -182,11 +187,12 @@ async function prepare(values) {
   const sources = {};
   const sourceFiles = ['scripts/validate-offline-package.mjs', 'src/test/osv/offlinePackageValidation.test.ts', 'package.json', 'package-lock.json', '.github/workflows/ci.yml'];
   if (fixture === 'npm') sourceFiles.push(...npmFixtureFiles.map(file => join(npmFixture, file)));
+  if (fixture === 'npm-smoke') sourceFiles.push('scripts/smoke-offline-package.sh');
   if (process.platform === 'linux') sourceFiles.push('scripts/offline-package-linux-seccomp.json');
   for (const file of sourceFiles) sources[file] = await image(file);
   const inputs = await tree(kit);
   const proof = {schema: 1, prepared_at: new Date().toISOString(), platform: process.platform, arch: process.arch,
-    ...(fixture === 'npm' && {fixture}),
+    ...(fixture !== 'maven' && {fixture}),
     package: {name: pkg.name, version: pkg.version, engines: pkg.engines, artifact: supplied ? 'supplied_tarball' : 'checkout_pack',
       tarball_sha256: await image(tarball), integrity, files},
     runtimes, npm: {version: ok(command(process.execPath, [npm, '--version'])).stdout.trim()}, scanner, database_manifest: db,
@@ -242,10 +248,10 @@ async function mcp(bin, cwd, env, work) {
   }
 }
 
-export async function checkNpmExplanations(tool, checkOffline) {
+export async function checkNpmExplanations(tool, checkOffline, alias = npmAlias) {
   const explanations = [];
   let detail;
-  for (const [lookup, input, by] of [['first_id', npmAdvisory, 'id'], ['repeat_id', npmAdvisory, 'id'], ['alias', npmAlias, 'alias']]) {
+  for (const [lookup, input, by] of [['first_id', npmAdvisory, 'id'], ['repeat_id', npmAdvisory, 'id'], ['alias', alias, 'alias']]) {
     const start = performance.now();
     const failed = (outcome, error_kind = null) => ({explanations, explanation_failure: {
       phase: 'explain_vulnerability', lookup, requested_id: input, elapsed_ms: performance.now() - start, outcome, error_kind,
@@ -278,12 +284,23 @@ export async function checkNpmExplanations(tool, checkOffline) {
   return {explanations};
 }
 
+function checkOfflineDatabase(value, metadata) {
+  assert.equal(value.offline_database?.mode, 'offline');
+  assert.equal(value.offline_database.network_requests, false);
+  assert.deepEqual(value.offline_database.databases, metadata);
+}
+
+async function npmSmokeSession(tool, metadata, smokeCase) {
+  let offlineDatabase;
+  const explanations = await checkNpmExplanations(tool, value => {
+    checkOfflineDatabase(value, metadata);
+    offlineDatabase = value.offline_database;
+  }, smokeCase === 'missing-alias' ? missingSmokeAlias : npmAlias);
+  return {...explanations, offline_database: offlineDatabase};
+}
+
 async function npmPackageSession(tool, project, metadata) {
-  const offline = value => {
-    assert.equal(value.offline_database?.mode, 'offline');
-    assert.equal(value.offline_database.network_requests, false);
-    assert.deepEqual(value.offline_database.databases, metadata);
-  };
+  const offline = value => checkOfflineDatabase(value, metadata);
   const scan = await tool('scan_project', {project_path: project});
   assert.equal(scan.isError, false);
   offline(scan.value);
@@ -319,7 +336,8 @@ async function run(values) {
   const kit = await realpath(values.get('--kit')), proof = JSON.parse(await readFile(join(kit, 'kit.json'), 'utf8'));
   assert.equal(proof.schema, 1); assert.equal(proof.platform, process.platform); assert.equal(proof.arch, process.arch);
   const fixture = proof.fixture ?? 'maven';
-  assert.ok(['maven', 'npm'].includes(fixture));
+  assert.ok(['maven', 'npm', 'npm-smoke'].includes(fixture));
+  assert.ok(!values.has('--smoke-case') || fixture === 'npm-smoke', 'Smoke case requires an npm-smoke kit');
   if (fixture === 'npm') assert.deepEqual(values.get('--denied-path').map(e => e.domain).sort(), npmDeniedDomains);
   assert.equal(await image(fileURLToPath(import.meta.url)), proof.sources['scripts/validate-offline-package.mjs'], 'Runner differs from prepared source');
   const current = await tree(kit); delete current['kit.json'];
@@ -328,7 +346,10 @@ async function run(values) {
   assert.deepEqual(stable(current), stable(proof.inputs), 'Prepared kit changed');
   assert.equal(proof.package.tarball_sha256, current['application.tgz'].sha256, 'Package SHA-256 differs from the transferred archive');
   await checkArchiveIntegrity(join(kit, 'application.tgz'), proof.package.integrity);
-  assert.equal(proof.scanner.sha256, current['scanner/osv-scanner'].sha256, 'Scanner SHA-256 differs from the transferred executable');
+  if (fixture === 'npm-smoke') {
+    assert.equal(proof.scanner, null);
+    assert.equal(current['scanner/osv-scanner'], undefined);
+  } else assert.equal(proof.scanner.sha256, current['scanner/osv-scanner'].sha256, 'Scanner SHA-256 differs from the transferred executable');
   const deniedReads = [];
   // The record names each denied domain, never the host path: records are public and must not carry machine paths.
   for (const {domain, file} of values.get('--denied-path')) {
@@ -350,7 +371,7 @@ async function run(values) {
       const cwd = join(dir, 'consumer'), env = environment(node, dir, kit);
       const network = {network_control: networkDenial(node, cwd, env, '127.0.0.1'),
         ...(proof.platform === 'linux' && {network_control_ipv6: networkDenial(node, cwd, env, '::1')})};
-      if (results.length === 0) {
+      if (fixture !== 'npm-smoke' && results.length === 0) {
         const version = ok(command(scanner, ['--version'], cwd, env)).stdout.trim().split('\n')[0];
         assert.equal(version, proof.scanner.version, 'Scanner version differs from the transferred executable');
       }
@@ -364,7 +385,7 @@ async function run(values) {
       const app = join(cwd, 'node_modules/osv-scanner-mcp'), bin = join(cwd, 'node_modules/.bin/osv-scanner-mcp');
       assert.equal(await realpath(bin), join(app, 'dist/index.js')); checkInstalledFiles(proof.package.files, await tree(app));
       assert.ok(!relative(root, await realpath(app)).startsWith('..'));
-      const fixtureFile = join(kit, fixture === 'npm' ? 'fixture/package-lock.json' : 'pom.xml');
+      const fixtureFile = join(kit, {npm: 'fixture/package-lock.json', maven: 'pom.xml', 'npm-smoke': 'database/manifest.json'}[fixture]);
       const probe = `const fs=await import('node:fs/promises');const {openedFilePath}=await import(${JSON.stringify(pathToFileURL(join(app, 'dist/utils/openedFilePath.js')).href)});const fd=await fs.open(${JSON.stringify(fixtureFile)});try{console.log(JSON.stringify({version:process.version,path:await openedFilePath(fd.fd),crc32:typeof(await import('node:zlib')).crc32}));}finally{await fd.close()}`;
       const native = JSON.parse(ok(command(node, ['--input-type=module', '-e', probe], cwd, env)).stdout);
       assert.equal(native.version, runtime.version); assert.equal(native.path, fixtureFile); assert.equal(native.crc32, 'function');
@@ -373,13 +394,18 @@ async function run(values) {
       if (fixture === 'npm') {
         await cp(join(kit, 'fixture'), project, {recursive: true});
       } else {
-        await mkdir(project); await cp(fixtureFile, join(project, 'pom.xml'));
+        await mkdir(project);
+      }
+      if (fixture === 'maven') {
+        await cp(fixtureFile, join(project, 'pom.xml'));
         await json(sbom, {bomFormat: 'CycloneDX', specVersion: '1.5', version: 1, components: [{type: 'library', name: 'org.apache.logging.log4j:log4j-core', version: '2.14.1', purl: 'pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1'}]});
       }
       const serverEnv = {...env, OSV_SCANNER_PATH: scanner, OSV_MCP_OFFLINE: '1', OSV_MCP_OFFLINE_DB_DIR: join(kit, 'database'),
         OSV_MCP_ALLOWED_ROOT: project, OSV_MCP_REQUIRE_ALLOWED_ROOT: '1', OSV_MCP_AUTO_DOWNLOAD: '0', OSV_MCP_NO_CANDIDATE_CHECK: '0'};
       const coverageDir = join(dir, 'coverage');
-      const verify = fixture === 'npm' ? tool => npmPackageSession(tool, project, metadata) : async tool => {
+      const verify = async tool => {
+        if (fixture === 'npm-smoke') return npmSmokeSession(tool, metadata, values.get('--smoke-case'));
+        if (fixture === 'npm') return npmPackageSession(tool, project, metadata);
         const scan = await tool('scan_project', {project_path: project}); assert.equal(scan.isError, false);
         const pkg = checkPackageScan(scan.value, metadata);
         const advisoryIds = pkg.vulnerabilities.map(v => v.id).sort();
@@ -440,13 +466,13 @@ async function run(values) {
       regressions = {passed: r.numPassedTests, failed: r.numFailedTests, skipped: r.numPendingTests, files: r.testResults.length, report_sha256: hash(bytes)};
     }
     const record = {schema: 1, date: new Date().toISOString(), scope: packageScope(proof.platform, proof.arch),
-      ...(fixture === 'npm' && {fixture}),
+      ...(fixture !== 'maven' && {fixture}),
       kit_manifest_sha256: await image(join(kit, 'kit.json')), package: proof.package, runtimes: proof.runtimes, npm: proof.npm, scanner: proof.scanner, database_manifest: proof.database_manifest,
       prepared_input_digest: hash(JSON.stringify(stable(proof.inputs))), prepared_file_count: Object.keys(stable(proof.inputs)).length,
       denied_original_reads: deniedReads, results, sources: proof.sources, regressions};
     if (values.has('--output')) await json(values.get('--output'), record);
     console.log(JSON.stringify({package: proof.package.version, results: results.map(r => ({runtime: r.runtime, status: r.status, vulnerabilities: r.session?.vulnerability_count,
-      recommended: r.session?.candidate.recommended_upgrade, network_control: r.network_control,
+      recommended: r.session?.candidate?.recommended_upgrade, network_control: r.network_control,
       explanation_failure: r.session?.explanation_failure}))}, null, 2));
     return results.every(r => r.status !== 'failed');
   } finally {await rm(root, {recursive: true, force: true});}
@@ -454,8 +480,8 @@ async function run(values) {
 export async function main(args) {
   const [mode, ...rest] = args, values = new Map([['--node', []], ['--denied-path', []]]);
   assert.ok(['prepare', 'run'].includes(mode), 'Use prepare or run');
-  const required = ['--directory', '--database-cache', '--scanner', '--npm-cli'];
-  const allowed = mode === 'prepare' ? [...required, '--rejected-node', '--fixture', '--node', '--package-tarball', '--package-integrity'] : ['--kit', '--output', '--test-report', '--denied-path'];
+  const required = ['--directory', '--database-cache', '--npm-cli'];
+  const allowed = mode === 'prepare' ? [...required, '--scanner', '--rejected-node', '--fixture', '--node', '--package-tarball', '--package-integrity'] : ['--kit', '--output', '--test-report', '--denied-path', '--smoke-case'];
   for (let i = 0; i < rest.length; i += 2) {
     const [k, v] = [rest[i], rest[i + 1]];
     if (k === '--denied-path' && allowed.includes(k)) {
@@ -464,18 +490,22 @@ export async function main(args) {
       assert.ok(/^[a-z0-9][a-z0-9-]{0,31}$/.test(domain) && isAbsolute(file), '--denied-path requires <domain>=<absolute path>');
       assert.ok(!values.get(k).some(d => d.domain === domain), 'Duplicate denied domain'); values.get(k).push({domain, file}); continue;
     }
-    assert.ok(allowed.includes(k) && v &&
-      (k === '--fixture' ? ['maven', 'npm'].includes(v) : k === '--package-integrity' ? sha512Integrity.test(v) : isAbsolute(v)),
-      'Arguments require known flags and absolute paths or a SHA-512 package integrity pin');
+    const validValue = k === '--fixture' ? ['maven', 'npm', 'npm-smoke'].includes(v)
+      : k === '--package-integrity' ? sha512Integrity.test(v) : k === '--smoke-case' ? v === 'missing-alias' : v && isAbsolute(v);
+    assert.ok(allowed.includes(k) && validValue, 'Use known flags with a fixture, smoke case, SHA-512 pin or absolute path');
     if (k === '--node') values.get(k).push(v); else {assert.ok(!values.has(k), 'Duplicate argument'); values.set(k, v);}
   }
   for (const k of mode === 'prepare' ? required : ['--kit']) assert.ok(values.has(k), 'Missing ' + k);
   assert.equal(values.has('--package-tarball'), values.has('--package-integrity'), 'Supply --package-tarball and --package-integrity together');
   if (mode === 'prepare') {
-    if (values.get('--fixture') === 'npm') {
+    const fixture = values.get('--fixture') ?? 'maven';
+    if (fixture === 'npm') {
       assert.ok(values.has('--package-tarball'), 'Use a published tarball for npm package validation');
-      assert.ok(!values.has('--rejected-node'), 'The npm matrix uses only Node 26.12.1');
-    } else assert.ok(values.has('--rejected-node'), 'Missing --rejected-node');
+    }
+    if (fixture === 'npm-smoke') assert.ok(!values.has('--scanner'), 'The npm-smoke test uses the local explanation reader without a scanner');
+    else assert.ok(values.has('--scanner'), 'Missing --scanner');
+    if (fixture === 'maven') assert.ok(values.has('--rejected-node'), 'Missing --rejected-node');
+    else assert.ok(!values.has('--rejected-node'), 'Only the Maven matrix uses a rejected runtime');
   }
   packageScope(process.platform, process.arch);
   if (mode === 'prepare') await prepare(values); else return run(values);

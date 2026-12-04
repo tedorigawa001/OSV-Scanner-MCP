@@ -72,6 +72,17 @@ it('distinguishes a transport failure and an unexpected successful alias respons
   expect(changedAlias.explanation_failure).toMatchObject({lookup: 'alias', outcome: 'unexpected_response', error_kind: null});
 });
 
+it('keeps the two completed ID lookups when the smoke test selects a missing alias', async () => {
+  const missing = 'CVE-2099-99999';
+  const report = await checkNpmExplanations(async (_name: string, args: {vulnerability_id: string}) => {
+    if (args.vulnerability_id === missing) return {isError: true, value: {error: {kind: 'vulnerability_not_found'}}};
+    return explanationReply(args.vulnerability_id);
+  }, () => {}, missing);
+  expect(report.explanations.map((row: {lookup: string}) => row.lookup)).toEqual(['first_id', 'repeat_id']);
+  expect(report.explanation_failure).toMatchObject({lookup: 'alias', requested_id: missing, outcome: 'mcp_error',
+    error_kind: 'vulnerability_not_found'});
+});
+
 const pkg = {name: 'osv-scanner-mcp', version: '0.23.0', dependencies: {runtime: '1.0.0'},
   engines: {node: '>=22.13'}, bin: {'osv-scanner-mcp': 'dist/index.js'}, license: 'Apache-2.0'};
 const source = {lockfileVersion: 3, packages: {'': {name: pkg.name},
@@ -116,6 +127,11 @@ it.each(['tarball', 'integrity'])('rejects a supplied %s without the matching ar
   if (mode === 'tarball') args.push('--package-tarball', placeholder);
   else args.push('--package-integrity', 'sha512-' + createHash('sha512').update('registry bytes').digest('base64'));
   await expect(main(args)).rejects.toThrow('Supply --package-tarball and --package-integrity together');
+});
+it.each(['--scanner', '--rejected-node'])('rejects %s for the explanation-only npm smoke test', async flag => {
+  const placeholder = resolve('unused-offline-fixture');
+  const args = ['prepare', '--fixture', 'npm-smoke', ...['--directory', '--database-cache', '--npm-cli', flag].flatMap(k => [k, placeholder])];
+  await expect(main(args)).rejects.toThrow(flag === '--scanner' ? 'without a scanner' : 'Only the Maven matrix');
 });
 it.each(['name', 'version', 'dependencies', 'bin', 'engines', 'license'])('rejects supplied archive metadata that differs in %s', field => {
   expect(() => checkPackedMetadata(pkg, {...pkg, [field]: null})).toThrow('Packed package does not match the dependency-lock checkout: ' + field);
