@@ -84,7 +84,7 @@ jobs:
         run: bash scripts/smoke-offline-package.sh "$RUNNER_TEMP/offline-package-smoke-$GITHUB_RUN_ATTEMPT"
       - name: Upload offline installation and lookup reports
         if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: offline-package-smoke-${{ github.run_attempt }}
           path: ${{ runner.temp }}/offline-package-smoke-${{ github.run_attempt }}/*.json
