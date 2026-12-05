@@ -30,8 +30,8 @@
     }
   ],
   "sourceSha256": {
-    "package-lock.json": "a37f74e61cd02abe0c7e94ba1dc150a90da2bb9eb8b47b3f3e23aaed857e05bd",
-    "package.json": "be112d618087da56bc9d74ae4c6d8cae43e41de98dbfadf744cedfd0226b184d",
+    "package-lock.json": "87deee894c731507a4b14e76976c6e984cc3edfb1ef45a2a96607fce40b0ac7a",
+    "package.json": "8cc054fae08feea565528698daf1620f66700c8a74c40588a1a016754d8bbace",
     "src/errors.ts": "810237c228cf8ed592938e129c3a5cf791f436137cfd0585eb0705c13c223e30",
     "src/test/fixtures/c3b_authority_child.mjs": "f389c8d8c7b441c71610ff52622885ff2ac9f0bc2542bce86d878482cc3621bd",
     "src/test/fixtures/gradleGraphFixture.ts": "455bcfef62f9031aef35f47c36036f51d148455a34e920da4d11777940a30bec",
@@ -954,6 +954,37 @@
         "observationsMatched": true,
         "sourceFingerprintsMatched": true,
         "note": "Before this update one run of the same command on the same machine, at a load average of about 4.0, failed only the two record-comparison tests, both at the package-lock.json fingerprint; the other 6 of 8 tests passed. package.json was unchanged. After the update, a first series of three consecutive runs at load averages of about 4.1 to 4.6 passed all 8 tests. After this entry's date was corrected, two further runs at a load average of about 4.6 failed 4 of 8 tests in the first and at least 2 in the second in timing-dependent process scenarios (for example a participant observed at completing instead of decision-recorded). After the load dropped to about 3.3 to 3.8, three consecutive runs matched the recorded observations and fingerprints; these are the three runs recorded here. An earlier attempt to start the baseline run from a background load-wait loop never started the tests and was stopped. Recorded process observations are unchanged; all adoption flags remain false."
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "scope": "same recorded local-process scenarios rerun by this test after dependency/version changes to package.json and package-lock.json only; observations must still match and every other source fingerprint is unchanged",
+      "fromCommit": "71963815e0c847b662c2624f75e7224e6c68334e",
+      "toCommit": "eeb5e30d2dc43a4bce92bb7bcdc76dd7ec5477df",
+      "changedSources": [
+        "package-lock.json",
+        "package.json"
+      ],
+      "previousSourceSha256": {
+        "package-lock.json": "a37f74e61cd02abe0c7e94ba1dc150a90da2bb9eb8b47b3f3e23aaed857e05bd",
+        "package.json": "be112d618087da56bc9d74ae4c6d8cae43e41de98dbfadf744cedfd0226b184d"
+      },
+      "sourceFingerprintCount": 78,
+      "reason": "v0.27.3 version bump",
+      "result": {
+        "command": "OSV_REALTIME_PROCESS=1 npm run test:research -- --project real-time-process",
+        "runtime": {
+          "node": "v26.12.1",
+          "platform": "darwin",
+          "arch": "arm64"
+        },
+        "runs": 3,
+        "testFiles": 3,
+        "testsPassedPerRun": 8,
+        "failed": 0,
+        "observationsMatched": true,
+        "sourceFingerprintsMatched": true,
+        "note": "Before this update one run of the same command on the same machine, at a load average of about 3.3, failed only the two record-comparison tests, both at the package-lock.json fingerprint; the other 6 of 8 tests passed, and package.json also differed. After the update, three consecutive runs at load averages of about 4.3 to 7.0 matched the recorded observations and fingerprints; these are the three runs recorded here. Recorded process observations are unchanged; all adoption flags remain false."
       }
     }
   ],
