@@ -30,7 +30,7 @@
     }
   ],
   "sourceSha256": {
-    "package-lock.json": "87deee894c731507a4b14e76976c6e984cc3edfb1ef45a2a96607fce40b0ac7a",
+    "package-lock.json": "a455895b764c9e0c04966ed2fbd4285cff46606f89217ea3473282f47464ad1a",
     "package.json": "8cc054fae08feea565528698daf1620f66700c8a74c40588a1a016754d8bbace",
     "src/errors.ts": "810237c228cf8ed592938e129c3a5cf791f436137cfd0585eb0705c13c223e30",
     "src/test/fixtures/c3b_authority_child.mjs": "f389c8d8c7b441c71610ff52622885ff2ac9f0bc2542bce86d878482cc3621bd",
@@ -985,6 +985,35 @@
         "observationsMatched": true,
         "sourceFingerprintsMatched": true,
         "note": "Before this update one run of the same command on the same machine, at a load average of about 3.3, failed only the two record-comparison tests, both at the package-lock.json fingerprint; the other 6 of 8 tests passed, and package.json also differed. After the update, three consecutive runs at load averages of about 4.3 to 7.0 matched the recorded observations and fingerprints; these are the three runs recorded here. Recorded process observations are unchanged; all adoption flags remain false."
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "scope": "same recorded local-process scenarios rerun by this test after dependency/version changes to package.json and package-lock.json only; observations must still match and every other source fingerprint is unchanged",
+      "fromCommit": "7e21f3e508ab05e82b8a6d825dfd0c7e62b0d57d",
+      "toCommit": "56e0177b8a62b5b3346c2c3312a3a415360b05e3",
+      "changedSources": [
+        "package-lock.json"
+      ],
+      "previousSourceSha256": {
+        "package-lock.json": "87deee894c731507a4b14e76976c6e984cc3edfb1ef45a2a96607fce40b0ac7a"
+      },
+      "sourceFingerprintCount": 78,
+      "reason": "@types/node 26.6.10 -> 26.6.11 dev-dependency update (Dependabot PR #30)",
+      "result": {
+        "command": "OSV_REALTIME_PROCESS=1 npm run test:research -- --project real-time-process",
+        "runtime": {
+          "node": "v26.12.1",
+          "platform": "darwin",
+          "arch": "arm64"
+        },
+        "runs": 3,
+        "testFiles": 3,
+        "testsPassedPerRun": 8,
+        "failed": 0,
+        "observationsMatched": true,
+        "sourceFingerprintsMatched": true,
+        "note": "Before this update one run of the same command on the same machine, at a load average of about 7.8, failed only the two record-comparison tests, both at the package-lock.json fingerprint; the other 6 of 8 tests passed. package.json was unchanged. After the update, three consecutive runs at load averages of about 5.4 to 7.5 matched the recorded observations and fingerprints; these are the three runs recorded here. Recorded process observations are unchanged; all adoption flags remain false."
       }
     }
   ],
