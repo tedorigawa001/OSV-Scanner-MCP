@@ -142,6 +142,8 @@ CVEごとに以下の優先順で修正版を探索する。
   - OSV-Scanner 2.4.0の終了コードを実機確認: 0=脆弱性なし / 1=脆弱性あり(どちらも正常) / 128=対象パッケージなし(依存ゼロのpom.xmlも128になる)
 
 ### 3. キャッシュ戦略
+- [x] Linux arm64で公式npm／Maven混在キャッシュの期限切れ・Mavenのみの更新・切替を検証（2026-12-05、2026-12-07レビュー）。期限切れ時はMavenを特定でき、npmの取得時刻とdigestを維持してMavenを更新し、切替後の `scan_sbom` はnpm 4件・Maven 8件を検出した。[検証記録と再現手順](OFFLINE_NPM_VALIDATION.md#linux-mixed-cache-refresh-and-lookup-limits-2026-12-05)
+- [ ] Linux arm64で公式npm／Maven混在キャッシュの初回 `explain_vulnerability` が120秒に達する原因を切り分ける。両DBが有効でも更新前後で `scan_timeout` を確認した。[計測結果](OFFLINE_NPM_VALIDATION.md#linux-mixed-cache-refresh-and-lookup-limits-2026-12-05)
 - [x] オフラインDB更新の強制終了からの復旧（2026-11-25）。固定ファイルへのOSロックを更新中に保持し、終了後の次回更新で空の`update.lock`と途中保存を回収する。旧版の通常ファイルと内容のあるlockディレクトリは保持して更新を拒否。ダウンロード途中・manifest公開直前・公開直後の実CLIをSIGKILLし、競合CLIの取得前拒否、停止時に選択されていたDBの継続読取、次回更新の成功をmacOS／Linux arm64で確認した。Windowsの実機はレビュー修正後のCIで確認した（後述）。[再現と検証結果](OFFLINE_VALIDATION.md#interrupted-cache-update-recovery-2026-11-25)レビュー修正で、公開後に`update.lock`を片付けられない場合は公開済みと明示し、更新失敗時は元の理由を保ち、既に無いmarkerは成功とした。実OSのロック（`exclusiveFileLock.test.ts`）と復旧のCLI回帰をCIのNative file boundaryジョブ（Windows・macOS・Linux）に加えた（結果は後述）。最初のCI（`ad56821`）では、`run-tests.mjs`がWindowsの`\`区切りのパスでテスト用fixtureを製品外と判定し、ロックのテストは実行されなかった。区切りを`/`にそろえ、macOSでの`--list`が前後で一致し、Windows形式の区切りを模した実行でも同じ振り分け（製品136・研究193）になることを確認した。`695a7f8`のCI（実行45537081083）では、Windows Server 2025 x64のNode 22.23.5／26.13.1で、復旧のCLI回帰3件とロックのテスト4件が通過した（symlinkの1件は権限が要るため省略）。`offline.test.ts`はWindowsでは実行していない。
 - [x] リアルタイム診断記録の注記の訂正（2026-11-25）。C3b-3／C3b-4の`dependencyRemeasurements`のv0.24.3の項目は、前の項目から写した「更新前も観測結果は一致」という注記のままだった。実際は、更新前の手元の2回（負荷平均約11）は各4件が失敗し、観測結果も一致していない。注記を事実に直し、元の注記と理由を`noteCorrection`に残した。指紋・観測結果・更新後の3回通過は変えていない
 - [x] 公式npm DB 2世代で索引構築の有無を対照計測（2026-11-25）。通信禁止下の3組で全件読取と応答を照合した。初回の読取中ピークの中央値は索引あり268.3 MiB、なし206.2 MiB。世代切替では索引ありの読取中ピークが全3組で17.5〜72.2 MiB高かった。照会全体で256 MiBを超えた通常2回・対照1回は、いずれも切替開始時点ですでに超過していた。初回構築の増分と切替前から持ち越されるRSSが、256 MiBへの別々の課題として残る。[再現と検証結果](OFFLINE_NPM_VALIDATION.md#full-read-and-index-build-rss-controls-on-the-current-reader-2026-11-25)
@@ -1739,7 +1741,8 @@ requirements.txtの取り込み・親POMと同じ種類の問題(osv-scannerが�
 - [x] テスト: 単体(登録・削除・SIGKILL、残骸の判定条件・シンボリックリンク・所有者)と、ビルドしたサーバーを起動し遅いスキャナーでscan_project中にSIGTERM/SIGINT/SIGHUP・stdin終了を送ってスナップショットとスキャナーが残らないことの確認(`src/test/server/shutdown.test.ts`。ハンドラを外すと全件失敗することを確認済み)
 
 **残課題**:
-- [ ] SIGKILL・OOM killer等の捕捉できない終了では残る(次回起動時の掃除まで、最長24時間+次の起動まで)。一時ディレクトリ自体は0700のため他ユーザーからは読めない
+- [x] 実際のSIGKILL後の回収とファイル割当量を検証（2026-12-05）。公開版v0.27.3と公式Maven DBを用いたmacOS arm64／Linux arm64の検証で、`scan_project` と `scan_sbom` の強制終了後に4ディレクトリ・約20.20 MiB分のファイル割当を確認。起動直後とmtimeが23時間59分前の再起動では保持し、24時間1分前の再起動で4件を回収した。[検証記録と再現手順](OFFLINE_VALIDATION.md#scan-snapshot-cleanup-after-sigkill-2026-12-05)
+- [ ] SIGKILL・OOM killer等の捕捉できない終了では私有コピーが残る。回収には、最終更新から24時間以上経過した後の起動が必要。一時ディレクトリの権限は0700。
 - [ ] Windowsではシグナルの扱いが異なり(SIGTERMは捕捉不可)、起動時の掃除も行わない。Windowsでの実機確認は未実施
 - [x] テストの後始末漏れ: `src/test/osv/binaryDownloader.test.ts`の`osv-mcp-dl-404-*`・`osv-mcp-dl-net-*`がテスト実行ごとに一時ディレクトリへ残る(2026-10-08時点で各114件。サーバー本体ではなくテストの問題) → 修正済み(2026-10-08)。HTTPエラー・ネットワークエラーのテストのキャッシュを、afterAllで削除する共有のcacheDir配下に作る。残っていた312件(空のv2.4.0ディレクトリのみ)を削除
 

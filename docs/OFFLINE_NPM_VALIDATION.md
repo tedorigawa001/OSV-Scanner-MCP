@@ -169,7 +169,7 @@ Each expiry control copied the same ZIP bytes and changed only one manifest down
 
 The review repeated the check on macOS arm64 with the same published package and the same two ZIP hashes. The cold lookup completed in 26.042 s, and the following Maven lookup took 0.487 s. The expiry controls again named Maven and npm respectively. The review also exercised the harness with a test MCP server that injected a JSON-RPC error. The report retained the failed lookup and both controls, and the harness exited with status 1. [Review run record](validation/offline-mixed-npm-maven-v0.27.2-review-2026-12-04.json)
 
-The two records were produced by different revisions of the validation script. The review record's `runner_sha256` (`e27b7bff…`) matches the committed [validation script](../scripts/validate-offline-mixed-db.mjs). The first record's `runner_sha256` (`cbfac178…`) matches no committed revision; it was produced by an earlier revision of the script that was not committed. Its measured values are kept as recorded.
+The two records were produced by different revisions of the validation script. The review record's `runner_sha256` (`e27b7bff…`) matches the script at `cb416ac`. The first record's `runner_sha256` (`cbfac178…`) matches no committed revision; it was produced by an earlier revision of the script that was not committed. Its measured values are kept as recorded.
 
 ### Reproduce the mixed-cache check
 
@@ -191,6 +191,73 @@ mkdir -p /absolute/reports
 ```
 
 Use a new report file outside the denied directory. The runner requires two fresh DBs at the start. It saves the outcome of the 120-second check, both expiry controls, and hashes of the package, executable and reader. It saves MCP and transport failures in the report and exits nonzero if the fresh lookups or expiry checks fail. The expiry controls use temporary directories and preserve the transferred cache. [Validation script](../scripts/validate-offline-mixed-db.mjs)
+
+## Linux mixed-cache refresh and lookup limits (2026-12-05)
+
+The Linux check used the published v0.27.3 package in Debian 12 arm64 containers on an arm64 Docker Desktop host. It installed the package offline into an empty consumer directory with Node 24.18.0 and the transferred lock and npm cache. The MCP checks used Node 24.18.0 and 26.12.1. IPv4 and IPv6 probes returned `EPERM`, and the original preparation tarball returned `EACCES`. The cache directories were mounted read-only. Each stage started a new MCP server and used the default 168-hour DB age limit and 120-second detail lookup limit. [Linux verification record](validation/offline-mixed-npm-maven-linux-recovery-v0.27.3-2026-12-05.json)
+
+| Cache | Node | Tool | Outcome |
+|---|---|---|---|
+| Both DBs fresh | 24.18.0 and 26.12.1 | `explain_vulnerability` | `scan_timeout` at 120.014 s and 120.028 s |
+| Maven expired | 24.18.0 and 26.12.1 | `explain_vulnerability` | `scan_failed`, message identifies Maven |
+| Maven refreshed | 26.12.1 | `explain_vulnerability` | `scan_timeout` at 120.012 s |
+| Maven expired | 26.12.1 | `scan_sbom` | `scan_failed`, message identifies Maven |
+| Maven refreshed | 26.12.1 | `scan_sbom` | 14.165 s, four npm and eight Maven advisories |
+
+The expiry control changed only Maven's `downloaded_at` in a copy of the fresh manifest. The connected updater ran `cache --ecosystems Maven` against a separate copy of that expired cache. Maven's official ZIP had the same SHA-256 and a new download timestamp. npm's manifest entry stayed identical. After transfer and restart, an SBOM containing both lodash 4.17.20 and Log4j Core 2.14.1 scanned successfully with OSV-Scanner 2.7.1 and reported both DBs with `network_requests: false`. The refreshed cache cleared the Maven expiry error. Cold detail requests still reached the 120-second limit in this Linux environment. The record includes the SBOM and the timeout responses.
+
+The December 7 review used a fresh pair of official ZIPs and repeated the expired-Maven control on Debian arm64. With both TCP probes denied and the original tarball unreadable, the expired lookup returned `scan_failed` and named Maven. A new Maven-only refresh again preserved the complete npm entry. The review data is stored under `review` in the Linux record, alongside the original cold lookup and SBOM measurements.
+
+### Reproduce the Linux recovery check
+
+Use the [offline installation steps](../README.md#prepare-and-transfer-the-installation) with the v0.27.3 package and matching lock. The transfer kit must include the package archive, the installed consumer, Node 24.18.0 and `validate-offline-mixed-db.mjs`. As in the [Linux package validation](OFFLINE_PACKAGE_VALIDATION.md#reproduction), make the preparation directory root-owned with mode `0700` and confirm its `application.tgz` exists before starting the disconnected container. Below, `/absolute/kit` and `/absolute/reports` must be readable and the report directory writable by the selected UID.
+
+```bash
+# Connected Linux preparation, using the installed v0.27.3 CLI.
+cd /absolute/connected/consumer
+unset OSV_MCP_OFFLINE
+node node_modules/osv-scanner-mcp/dist/index.js cache --ecosystems npm,Maven --directory /absolute/connected/baseline
+cp -a /absolute/connected/baseline /absolute/connected/stale
+node --input-type=module - /absolute/connected/stale/manifest.json <<'JS'
+import fs from 'node:fs';
+const file = process.argv[2];
+const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+manifest.databases.find(db => db.ecosystem === 'Maven').downloaded_at = new Date(Date.now() - 192 * 3600000).toISOString();
+fs.writeFileSync(file, JSON.stringify(manifest));
+JS
+```
+
+Transfer `baseline` and `stale` into the installed kit. Run the following from the checkout for the supplied seccomp profile. Use a new file for each report. Pull the pinned Node 24 image while connected. To repeat the Node 26 arm, use the official Linux arm64 Node 26.12.1 executable in the kit and a Debian 12 image with `libatomic1` installed. The fresh-cache lookup timed out in the recorded runs. The example retains its exit status and keeps the report so the stale case and refresh can still run. [CI smoke test image](OFFLINE_PACKAGE_VALIDATION.md#ci-smoke-test-with-a-synthetic-db)
+
+```bash
+image=node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d
+run_lookup() {
+  docker run --rm --pull never --network none --read-only --user 1000:1000 \
+    --cap-drop ALL --security-opt no-new-privileges \
+    --security-opt seccomp=scripts/offline-package-linux-seccomp.json \
+    --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g,mode=1777 -w /tmp \
+    --mount type=bind,src=/absolute/connected,dst=/original,readonly \
+    --mount type=bind,src=/absolute/kit,dst=/kit,readonly \
+    --mount type=bind,src=/absolute/reports,dst=/reports \
+    --entrypoint /kit/runtime/node "$image" /kit/validate-offline-mixed-db.mjs \
+    /kit/consumer "/kit/$1" "/reports/$1.json" /original/application.tgz "$2"
+}
+baseline_status=0
+run_lookup baseline fresh-only || baseline_status=$?
+printf 'Baseline exit status %s\n' "$baseline_status"
+test -s /absolute/reports/baseline.json
+run_lookup stale maven-expired
+```
+
+After confirming the stale lookup fails and names Maven, copy the original stale cache to a new preparation directory on the connected machine and refresh only Maven. Transfer the complete refreshed directory as `refreshed` in the kit, then run `run_lookup refreshed fresh-only` in a new container. Compare the manifests to confirm that npm kept the same entry and that Maven has the updated acquisition time.
+
+```bash
+cp -a /absolute/connected/stale /absolute/connected/refreshed
+node /absolute/connected/consumer/node_modules/osv-scanner-mcp/dist/index.js \
+  cache --ecosystems Maven --directory /absolute/connected/refreshed
+```
+
+To repeat the scan control, use the `sbom_control.bom` from the record in an allowed project directory. Point the installed server's `OSV_SCANNER_PATH` at the checksum-verified OSV-Scanner 2.7.1 binary, and call `scan_sbom` with `OSV_MCP_OFFLINE=1` against `stale` and `refreshed` in separate server processes under the same network denial.
 
 ## Indexed explanation comparison
 

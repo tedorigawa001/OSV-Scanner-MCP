@@ -1,0 +1,465 @@
+{
+  "schema": 1,
+  "date": "2026-12-05T01:04:55.235Z",
+  "published_package_integrity": "sha512-RTPIzEnneYylhMytaAXF8Z93DUjsyD9eKGD1/7y5DDUF+KVthX621f/hx6haEPIvfXom5okzFzwzCLcfxuvXWw==",
+  "linux_statfs_type": "ext2/ext3",
+  "platform_observations": [
+    {
+      "storage": "macOS host temporary filesystem",
+      "report": {
+        "schema": 1,
+        "date": "2026-12-05T01:04:07.307Z",
+        "platform": "darwin",
+        "arch": "arm64",
+        "runtime": "v26.12.1",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "runner_sha256": "f07d2a276b0957d98afce25eb9caa5505a8823a9c9f5312a6d1e3fe1eeb8cb87",
+        "os_network_denial": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "database": {
+          "ecosystem": "Maven",
+          "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e",
+          "bytes": 10586445,
+          "downloaded_at": "2026-12-05T01:01:36.825Z",
+          "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+        },
+        "interruptions": [
+          {
+            "tool": "scan_project",
+            "exit_signal": "SIGKILL",
+            "scanner_survived_parent": true,
+            "scanner_released": true,
+            "snapshots": [
+              {
+                "name": "osv-mcp-snap-0skDC4",
+                "files": [
+                  {
+                    "name": "pom.xml",
+                    "bytes": 351,
+                    "allocated_bytes": 4096,
+                    "sha256": "2879036af4c0dda732e4b703315d18ad3dda9aa689fdf94ec484b20cf0e4bf36"
+                  }
+                ]
+              },
+              {
+                "name": "osv-mcp-snap-LgYkL4",
+                "files": [
+                  {
+                    "name": "osv-scalibr/Maven/all.zip",
+                    "bytes": 10586445,
+                    "allocated_bytes": 10588160,
+                    "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tool": "scan_sbom",
+            "exit_signal": "SIGKILL",
+            "scanner_survived_parent": true,
+            "scanner_released": true,
+            "snapshots": [
+              {
+                "name": "osv-mcp-sbom-Jqf8uH",
+                "files": [
+                  {
+                    "name": "input.cdx.json",
+                    "bytes": 192,
+                    "allocated_bytes": 4096,
+                    "sha256": "4c187fb7aed9a19f9f004d9a36b3f2e9db0d586b9ead1fc3331c55a4dc82bbfd"
+                  }
+                ]
+              },
+              {
+                "name": "osv-mcp-snap-2zeM8n",
+                "files": [
+                  {
+                    "name": "osv-scalibr/Maven/all.zip",
+                    "bytes": 10586445,
+                    "allocated_bytes": 10588160,
+                    "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "residual_before_recovery": {
+          "directories": 4,
+          "files": 4,
+          "logical_file_bytes": 21173433,
+          "allocated_file_bytes": 21184512
+        },
+        "restarts": [
+          {
+            "age": "immediate",
+            "removed": 0
+          },
+          {
+            "age": "23h59m",
+            "removed": 0
+          },
+          {
+            "age": "24h01m",
+            "removed": 4,
+            "residual_snapshot_file_bytes": 0
+          }
+        ],
+        "aged_while_running_retained": true,
+        "preserved_controls": [
+          "symlink_and_target",
+          "regular_file",
+          "wrong_name_directory"
+        ]
+      }
+    },
+    {
+      "storage": "Docker named volume backing filesystem",
+      "report": {
+        "schema": 1,
+        "date": "2026-12-05T01:04:55.235Z",
+        "platform": "linux",
+        "arch": "arm64",
+        "runtime": "v24.18.0",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "runner_sha256": "f07d2a276b0957d98afce25eb9caa5505a8823a9c9f5312a6d1e3fe1eeb8cb87",
+        "os_network_denial": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "database": {
+          "ecosystem": "Maven",
+          "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e",
+          "bytes": 10586445,
+          "downloaded_at": "2026-12-05T01:01:36.825Z",
+          "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+        },
+        "interruptions": [
+          {
+            "tool": "scan_project",
+            "exit_signal": "SIGKILL",
+            "scanner_survived_parent": true,
+            "scanner_released": true,
+            "snapshots": [
+              {
+                "name": "osv-mcp-snap-0GdQZn",
+                "files": [
+                  {
+                    "name": "pom.xml",
+                    "bytes": 351,
+                    "allocated_bytes": 4096,
+                    "sha256": "2879036af4c0dda732e4b703315d18ad3dda9aa689fdf94ec484b20cf0e4bf36"
+                  }
+                ]
+              },
+              {
+                "name": "osv-mcp-snap-aRPDMJ",
+                "files": [
+                  {
+                    "name": "osv-scalibr/Maven/all.zip",
+                    "bytes": 10586445,
+                    "allocated_bytes": 10588160,
+                    "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tool": "scan_sbom",
+            "exit_signal": "SIGKILL",
+            "scanner_survived_parent": true,
+            "scanner_released": true,
+            "snapshots": [
+              {
+                "name": "osv-mcp-sbom-W55yrP",
+                "files": [
+                  {
+                    "name": "input.cdx.json",
+                    "bytes": 192,
+                    "allocated_bytes": 4096,
+                    "sha256": "4c187fb7aed9a19f9f004d9a36b3f2e9db0d586b9ead1fc3331c55a4dc82bbfd"
+                  }
+                ]
+              },
+              {
+                "name": "osv-mcp-snap-9wRXkR",
+                "files": [
+                  {
+                    "name": "osv-scalibr/Maven/all.zip",
+                    "bytes": 10586445,
+                    "allocated_bytes": 10588160,
+                    "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e"
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "residual_before_recovery": {
+          "directories": 4,
+          "files": 4,
+          "logical_file_bytes": 21173433,
+          "allocated_file_bytes": 21184512
+        },
+        "restarts": [
+          {
+            "age": "immediate",
+            "removed": 0
+          },
+          {
+            "age": "23h59m",
+            "removed": 0
+          },
+          {
+            "age": "24h01m",
+            "removed": 4,
+            "residual_snapshot_file_bytes": 0
+          }
+        ],
+        "aged_while_running_retained": true,
+        "preserved_controls": [
+          "symlink_and_target",
+          "regular_file",
+          "wrong_name_directory"
+        ]
+      }
+    }
+  ],
+  "review": {
+    "date": "2026-12-07T03:15:38.602Z",
+    "platform_observations": [
+      {
+        "storage": "macOS host temporary filesystem",
+        "report": {
+          "schema": 1,
+          "date": "2026-12-07T03:15:34.448Z",
+          "platform": "darwin",
+          "arch": "arm64",
+          "runtime": "v26.12.1",
+          "package_version": "0.27.3",
+          "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+          "runner_sha256": "4ffcbad94fc6b77caad4c2a87904b3a9cab34f69cf873bda35fbbd1288c7674d",
+          "os_network_denial": {
+            "ipv4": "EPERM",
+            "ipv6": "EPERM"
+          },
+          "database": {
+            "ecosystem": "Maven",
+            "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c",
+            "bytes": 10589383,
+            "downloaded_at": "2026-12-07T03:14:46.552Z",
+            "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+          },
+          "interruptions": [
+            {
+              "tool": "scan_project",
+              "exit_signal": "SIGKILL",
+              "scanner_survived_parent": true,
+              "scanner_released": true,
+              "snapshots": [
+                {
+                  "name": "osv-mcp-snap-CfcDXJ",
+                  "files": [
+                    {
+                      "name": "osv-scalibr/Maven/all.zip",
+                      "bytes": 10589383,
+                      "allocated_bytes": 10592256,
+                      "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c"
+                    }
+                  ]
+                },
+                {
+                  "name": "osv-mcp-snap-vb8JNT",
+                  "files": [
+                    {
+                      "name": "pom.xml",
+                      "bytes": 351,
+                      "allocated_bytes": 4096,
+                      "sha256": "2879036af4c0dda732e4b703315d18ad3dda9aa689fdf94ec484b20cf0e4bf36"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tool": "scan_sbom",
+              "exit_signal": "SIGKILL",
+              "scanner_survived_parent": true,
+              "scanner_released": true,
+              "snapshots": [
+                {
+                  "name": "osv-mcp-sbom-chaYB6",
+                  "files": [
+                    {
+                      "name": "input.cdx.json",
+                      "bytes": 192,
+                      "allocated_bytes": 4096,
+                      "sha256": "4c187fb7aed9a19f9f004d9a36b3f2e9db0d586b9ead1fc3331c55a4dc82bbfd"
+                    }
+                  ]
+                },
+                {
+                  "name": "osv-mcp-snap-AWahLB",
+                  "files": [
+                    {
+                      "name": "osv-scalibr/Maven/all.zip",
+                      "bytes": 10589383,
+                      "allocated_bytes": 10592256,
+                      "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "residual_before_recovery": {
+            "directories": 4,
+            "files": 4,
+            "logical_file_bytes": 21179309,
+            "allocated_file_bytes": 21192704
+          },
+          "restarts": [
+            {
+              "age": "immediate",
+              "removed": 0
+            },
+            {
+              "age": "23h59m",
+              "removed": 0
+            },
+            {
+              "age": "24h01m",
+              "removed": 4,
+              "residual_snapshot_file_bytes": 0
+            }
+          ],
+          "aged_while_running_retained": true,
+          "preserved_controls": [
+            "symlink_and_target",
+            "regular_file",
+            "wrong_name_directory"
+          ]
+        }
+      },
+      {
+        "storage": "Docker named volume backing filesystem",
+        "report": {
+          "schema": 1,
+          "date": "2026-12-07T03:15:38.602Z",
+          "platform": "linux",
+          "arch": "arm64",
+          "runtime": "v24.18.0",
+          "package_version": "0.27.3",
+          "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+          "runner_sha256": "4ffcbad94fc6b77caad4c2a87904b3a9cab34f69cf873bda35fbbd1288c7674d",
+          "os_network_denial": {
+            "ipv4": "EPERM",
+            "ipv6": "EPERM"
+          },
+          "database": {
+            "ecosystem": "Maven",
+            "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c",
+            "bytes": 10589383,
+            "downloaded_at": "2026-12-07T03:14:46.552Z",
+            "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+          },
+          "interruptions": [
+            {
+              "tool": "scan_project",
+              "exit_signal": "SIGKILL",
+              "scanner_survived_parent": true,
+              "scanner_released": true,
+              "snapshots": [
+                {
+                  "name": "osv-mcp-snap-JxnYUx",
+                  "files": [
+                    {
+                      "name": "osv-scalibr/Maven/all.zip",
+                      "bytes": 10589383,
+                      "allocated_bytes": 10592256,
+                      "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c"
+                    }
+                  ]
+                },
+                {
+                  "name": "osv-mcp-snap-TZTSOU",
+                  "files": [
+                    {
+                      "name": "pom.xml",
+                      "bytes": 351,
+                      "allocated_bytes": 4096,
+                      "sha256": "2879036af4c0dda732e4b703315d18ad3dda9aa689fdf94ec484b20cf0e4bf36"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tool": "scan_sbom",
+              "exit_signal": "SIGKILL",
+              "scanner_survived_parent": true,
+              "scanner_released": true,
+              "snapshots": [
+                {
+                  "name": "osv-mcp-sbom-kCaHiy",
+                  "files": [
+                    {
+                      "name": "input.cdx.json",
+                      "bytes": 192,
+                      "allocated_bytes": 4096,
+                      "sha256": "4c187fb7aed9a19f9f004d9a36b3f2e9db0d586b9ead1fc3331c55a4dc82bbfd"
+                    }
+                  ]
+                },
+                {
+                  "name": "osv-mcp-snap-YtwcYj",
+                  "files": [
+                    {
+                      "name": "osv-scalibr/Maven/all.zip",
+                      "bytes": 10589383,
+                      "allocated_bytes": 10592256,
+                      "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "residual_before_recovery": {
+            "directories": 4,
+            "files": 4,
+            "logical_file_bytes": 21179309,
+            "allocated_file_bytes": 21192704
+          },
+          "restarts": [
+            {
+              "age": "immediate",
+              "removed": 0
+            },
+            {
+              "age": "23h59m",
+              "removed": 0
+            },
+            {
+              "age": "24h01m",
+              "removed": 4,
+              "residual_snapshot_file_bytes": 0
+            }
+          ],
+          "aged_while_running_retained": true,
+          "preserved_controls": [
+            "symlink_and_target",
+            "regular_file",
+            "wrong_name_directory"
+          ]
+        }
+      }
+    ]
+  }
+}

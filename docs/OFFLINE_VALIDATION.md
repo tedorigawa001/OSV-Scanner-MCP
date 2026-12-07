@@ -248,6 +248,52 @@ The three CLI cases and 53 offline unit cases passed on Linux arm64 with Node 24
 npm test -- src/test/osv/offlineCacheRecovery.test.ts src/test/osv/offline.test.ts --maxWorkers=1
 ```
 
+## Scan snapshot cleanup after SIGKILL (2026-12-05)
+
+The published v0.27.3 package ran on macOS arm64 with Node 26.12.1 and on Debian 12 arm64 with Node 24.18.0. Both runs used the same official Maven ZIP and denied IPv4 and IPv6 sockets at the OS level. The Linux scratch path was on a Docker volume, and the macOS scratch path was on the host temporary filesystem. [Machine record](validation/scan-sigkill-recovery-v0.27.3-2026-12-05.json)
+
+The harness started a separate MCP process for `scan_project` and `scan_sbom` and sent `SIGKILL` after the scanner stand-in signaled it had started. Both requests had already verified and copied the official ZIP into their private snapshot. The stand-in let the harness stop the server at a reproducible point. It confirmed that the child could still execute after its parent died, then exited when the harness released it.
+
+| Check | macOS arm64 and Linux arm64 |
+|---|---:|
+| Temporary directories left by the two interrupted scans | 4 |
+| Logical file size left by the two scans | 21,173,433 B |
+| Allocated file blocks left by the two scans | 21,184,512 B (20.20 MiB) |
+| Directories removed at immediate restart | 0 |
+| Directories removed at restart with mtime set 23 h 59 min in the past | 0 |
+| Directories removed at restart with mtime set 24 h 1 min in the past | 4 |
+| Snapshot file bytes left after removal | 0 |
+
+The harness simulated age by changing only the directory mtime. Moving the mtime past 24 hours while the server was running left the files in place until the next startup. A matching symlink and its target, a matching regular file, and a directory with a wrong suffix survived cleanup. An old control directory served as a startup cleanup completion witness at every restart. The allocated file byte measurement is the sum of `stat.blocks × 512` for the four files.
+
+The December 7 review repeated both platforms with the newer official Maven ZIP and recorded 21,192,704 allocated file bytes before recovery. The harness now checks the preserved controls' types, contents and symlink destination, waits for started servers to exit during teardown, and lets the scanner stand-in exit if its scratch directory disappears. A separate startup-failure control verified that an early server exit failed promptly and left the dedicated scratch directory empty. The review runs are stored under `review` in the machine record.
+
+### Reproduce snapshot recovery
+
+Install the published npm package on the target platform. Keep `application.tgz` next to `consumer/`, with the installed app under `consumer/node_modules`, and prepare an official Maven-only cache. The harness supplies a POM, a CycloneDX SBOM and its scanner stand-in. Use a new report path.
+
+```bash
+sandbox-exec -p '(version 1)(allow default)(deny network*)' \
+  node scripts/validate-scan-sigkill-recovery.mjs \
+  /absolute/kit/consumer /absolute/kit/database /absolute/reports/macos.json
+```
+
+For Linux, copy the script into the kit and prepare separate, writable scratch and report directories owned by UID 1000. Use a disk-backed volume for `/scratch` when measuring disk allocation. The prepared kit can stay read-only. Pull the pinned Debian image before disconnecting. [Package CI smoke test](OFFLINE_PACKAGE_VALIDATION.md#ci-smoke-test-with-a-synthetic-db)
+
+```bash
+docker run --rm --pull never --network none --read-only --user 1000:1000 \
+  --cap-drop ALL --security-opt no-new-privileges \
+  --security-opt seccomp=scripts/offline-package-linux-seccomp.json --env TMPDIR=/scratch \
+  --mount type=bind,src=/absolute/kit,dst=/kit,readonly \
+  --mount type=bind,src=/absolute/scratch,dst=/scratch \
+  --mount type=bind,src=/absolute/reports,dst=/reports \
+  --entrypoint /usr/local/bin/node \
+  node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d \
+  /kit/validate-scan-sigkill-recovery.mjs /kit/consumer /kit/database /reports/linux.json
+```
+
+The existing process-cleanup and shutdown tests passed all nine cases. This experiment exercised actual `SIGKILL` of the MCP server and used a scanner stand-in. The controls used simulated mtime and immediate restarts.
+
 ## Follow-up features
 
 - Commit-level matching, if supported by an independently selected native implementation.

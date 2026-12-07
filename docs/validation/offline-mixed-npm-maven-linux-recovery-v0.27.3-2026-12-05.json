@@ -1,0 +1,570 @@
+{
+  "schema": 1,
+  "date": "2026-12-05T00:55:56.492Z",
+  "published_package": {
+    "version": "0.27.3",
+    "sha512_integrity": "sha512-RTPIzEnneYylhMytaAXF8Z93DUjsyD9eKGD1/7y5DDUF+KVthX621f/hx6haEPIvfXom5okzFzwzCLcfxuvXWw==",
+    "verified_tarball_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8"
+  },
+  "matrix": {
+    "platform": "linux/arm64",
+    "distribution": "Debian 12",
+    "node24_image": "node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d",
+    "node26_image_id": "sha256:a4b8cc38bf48b35b959a0ceec68105b08b7d74ad342e980bcf655281ecb0c361"
+  },
+  "offline_install": {
+    "runtime": "v24.18.0",
+    "initially_empty": true,
+    "exit_status": 0
+  },
+  "connected_acquisition": {
+    "status": "ready",
+    "schema": 1,
+    "databases": [
+      {
+        "ecosystem": "npm",
+        "sha256": "f3acbf66c45155f7a0c5cfad05292f0c8f747f45c203e503f0768684b8915ce4",
+        "bytes": 223354075,
+        "downloaded_at": "2026-12-05T00:46:52.850Z",
+        "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+      },
+      {
+        "ecosystem": "Maven",
+        "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e",
+        "bytes": 10586445,
+        "downloaded_at": "2026-12-05T00:46:53.977Z",
+        "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+      }
+    ]
+  },
+  "connected_maven_refresh": {
+    "status": "ready",
+    "schema": 1,
+    "databases": [
+      {
+        "ecosystem": "npm",
+        "sha256": "f3acbf66c45155f7a0c5cfad05292f0c8f747f45c203e503f0768684b8915ce4",
+        "bytes": 223354075,
+        "downloaded_at": "2026-12-05T00:46:52.850Z",
+        "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+      },
+      {
+        "ecosystem": "Maven",
+        "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e",
+        "bytes": 10586445,
+        "downloaded_at": "2026-12-05T00:50:58.471Z",
+        "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+      }
+    ]
+  },
+  "lookup_stages": {
+    "baseline-node24": {
+      "exit_status": 1,
+      "record": {
+        "schema": 1,
+        "date": "2026-12-05T00:50:09.796Z",
+        "platform": "linux",
+        "arch": "arm64",
+        "runtime": "v24.18.0",
+        "runtime_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "entry_sha256": "04c43c016c8f21469083d27e2cd23dbca7fcf9cacc6676f7ccfc994151eea2c9",
+        "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+        "runner_sha256": "0e0243e6601e6ddc6bc35d38fc5a86ca9035b27bb6a0a822caf115c54df84a08",
+        "os_network_denial": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "original_read": "EACCES",
+        "max_age_hours": 168,
+        "server_deadline_ms": 120000,
+        "client_timeout_ms": 150000,
+        "mode": "fresh-only",
+        "cases": [
+          {
+            "name": "both_fresh",
+            "manifest": {
+              "schema": 1,
+              "databases": [
+                {
+                  "ecosystem": "npm",
+                  "sha256": "f3acbf66c45155f7a0c5cfad05292f0c8f747f45c203e503f0768684b8915ce4",
+                  "bytes": 223354075,
+                  "downloaded_at": "2026-12-05T00:46:52.850Z",
+                  "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+                },
+                {
+                  "ecosystem": "Maven",
+                  "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e",
+                  "bytes": 10586445,
+                  "downloaded_at": "2026-12-05T00:46:53.977Z",
+                  "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+                }
+              ]
+            },
+            "responses": [
+              {
+                "kind": "first_id",
+                "requested_id": "GHSA-35jh-r3h4-6jhm",
+                "elapsed_ms": 120013.686847,
+                "status": "error",
+                "error": {
+                  "kind": "scan_timeout",
+                  "message": "Offline record lookup did not complete within its time limit; the search was not completed"
+                }
+              }
+            ],
+            "first_completed_within_deadline": false
+          }
+        ]
+      }
+    },
+    "stale": {
+      "exit_status": 0,
+      "record": {
+        "schema": 1,
+        "date": "2026-12-05T00:50:55.490Z",
+        "platform": "linux",
+        "arch": "arm64",
+        "runtime": "v24.18.0",
+        "runtime_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "entry_sha256": "04c43c016c8f21469083d27e2cd23dbca7fcf9cacc6676f7ccfc994151eea2c9",
+        "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+        "runner_sha256": "0e0243e6601e6ddc6bc35d38fc5a86ca9035b27bb6a0a822caf115c54df84a08",
+        "os_network_denial": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "original_read": "EACCES",
+        "max_age_hours": 168,
+        "server_deadline_ms": 120000,
+        "client_timeout_ms": 150000,
+        "mode": "maven-expired",
+        "cases": [
+          {
+            "name": "one_expired",
+            "expired_ecosystem": "Maven",
+            "manifest": {
+              "schema": 1,
+              "databases": [
+                {
+                  "ecosystem": "npm",
+                  "sha256": "f3acbf66c45155f7a0c5cfad05292f0c8f747f45c203e503f0768684b8915ce4",
+                  "bytes": 223354075,
+                  "downloaded_at": "2026-12-05T00:46:52.850Z",
+                  "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+                },
+                {
+                  "ecosystem": "Maven",
+                  "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e",
+                  "bytes": 10586445,
+                  "downloaded_at": "2026-11-27T00:46:54.093Z",
+                  "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+                }
+              ]
+            },
+            "responses": [
+              {
+                "kind": "first_id",
+                "requested_id": "GHSA-35jh-r3h4-6jhm",
+                "elapsed_ms": 9.958457999999837,
+                "status": "error",
+                "error": {
+                  "kind": "scan_failed",
+                  "message": "Offline database cache: Maven database is expired or has a future timestamp. Run osv-scanner-mcp cache on a connected machine and copy the complete cache directory"
+                }
+              }
+            ],
+            "identifies_expired_ecosystem": true
+          }
+        ]
+      }
+    },
+    "baseline-node26": {
+      "exit_status": 1,
+      "record": {
+        "schema": 1,
+        "date": "2026-12-05T00:53:47.989Z",
+        "platform": "linux",
+        "arch": "arm64",
+        "runtime": "v26.12.1",
+        "runtime_sha256": "7d32bda549eb24395c1d9830731470a0045781b15797d5943591c333a085b2da",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "entry_sha256": "04c43c016c8f21469083d27e2cd23dbca7fcf9cacc6676f7ccfc994151eea2c9",
+        "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+        "runner_sha256": "0e0243e6601e6ddc6bc35d38fc5a86ca9035b27bb6a0a822caf115c54df84a08",
+        "os_network_denial": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "original_read": "EACCES",
+        "max_age_hours": 168,
+        "server_deadline_ms": 120000,
+        "client_timeout_ms": 150000,
+        "mode": "fresh-only",
+        "cases": [
+          {
+            "name": "both_fresh",
+            "manifest": {
+              "schema": 1,
+              "databases": [
+                {
+                  "ecosystem": "npm",
+                  "sha256": "f3acbf66c45155f7a0c5cfad05292f0c8f747f45c203e503f0768684b8915ce4",
+                  "bytes": 223354075,
+                  "downloaded_at": "2026-12-05T00:46:52.850Z",
+                  "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+                },
+                {
+                  "ecosystem": "Maven",
+                  "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e",
+                  "bytes": 10586445,
+                  "downloaded_at": "2026-12-05T00:46:53.977Z",
+                  "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+                }
+              ]
+            },
+            "responses": [
+              {
+                "kind": "first_id",
+                "requested_id": "GHSA-35jh-r3h4-6jhm",
+                "elapsed_ms": 120027.570388,
+                "status": "error",
+                "error": {
+                  "kind": "scan_timeout",
+                  "message": "Offline record lookup did not complete within its time limit; the search was not completed"
+                }
+              }
+            ],
+            "first_completed_within_deadline": false
+          }
+        ]
+      }
+    },
+    "stale-node26": {
+      "exit_status": 0,
+      "record": {
+        "schema": 1,
+        "date": "2026-12-05T00:53:51.723Z",
+        "platform": "linux",
+        "arch": "arm64",
+        "runtime": "v26.12.1",
+        "runtime_sha256": "7d32bda549eb24395c1d9830731470a0045781b15797d5943591c333a085b2da",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "entry_sha256": "04c43c016c8f21469083d27e2cd23dbca7fcf9cacc6676f7ccfc994151eea2c9",
+        "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+        "runner_sha256": "0e0243e6601e6ddc6bc35d38fc5a86ca9035b27bb6a0a822caf115c54df84a08",
+        "os_network_denial": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "original_read": "EACCES",
+        "max_age_hours": 168,
+        "server_deadline_ms": 120000,
+        "client_timeout_ms": 150000,
+        "mode": "maven-expired",
+        "cases": [
+          {
+            "name": "one_expired",
+            "expired_ecosystem": "Maven",
+            "manifest": {
+              "schema": 1,
+              "databases": [
+                {
+                  "ecosystem": "npm",
+                  "sha256": "f3acbf66c45155f7a0c5cfad05292f0c8f747f45c203e503f0768684b8915ce4",
+                  "bytes": 223354075,
+                  "downloaded_at": "2026-12-05T00:46:52.850Z",
+                  "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+                },
+                {
+                  "ecosystem": "Maven",
+                  "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e",
+                  "bytes": 10586445,
+                  "downloaded_at": "2026-11-27T00:46:54.093Z",
+                  "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+                }
+              ]
+            },
+            "responses": [
+              {
+                "kind": "first_id",
+                "requested_id": "GHSA-35jh-r3h4-6jhm",
+                "elapsed_ms": 14.384750000000167,
+                "status": "error",
+                "error": {
+                  "kind": "scan_failed",
+                  "message": "Offline database cache: Maven database is expired or has a future timestamp. Run osv-scanner-mcp cache on a connected machine and copy the complete cache directory"
+                }
+              }
+            ],
+            "identifies_expired_ecosystem": true
+          }
+        ]
+      }
+    },
+    "refreshed-node26": {
+      "exit_status": 1,
+      "record": {
+        "schema": 1,
+        "date": "2026-12-05T00:55:56.492Z",
+        "platform": "linux",
+        "arch": "arm64",
+        "runtime": "v26.12.1",
+        "runtime_sha256": "7d32bda549eb24395c1d9830731470a0045781b15797d5943591c333a085b2da",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "entry_sha256": "04c43c016c8f21469083d27e2cd23dbca7fcf9cacc6676f7ccfc994151eea2c9",
+        "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+        "runner_sha256": "0e0243e6601e6ddc6bc35d38fc5a86ca9035b27bb6a0a822caf115c54df84a08",
+        "os_network_denial": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "original_read": "EACCES",
+        "max_age_hours": 168,
+        "server_deadline_ms": 120000,
+        "client_timeout_ms": 150000,
+        "mode": "fresh-only",
+        "cases": [
+          {
+            "name": "both_fresh",
+            "manifest": {
+              "schema": 1,
+              "databases": [
+                {
+                  "ecosystem": "npm",
+                  "sha256": "f3acbf66c45155f7a0c5cfad05292f0c8f747f45c203e503f0768684b8915ce4",
+                  "bytes": 223354075,
+                  "downloaded_at": "2026-12-05T00:46:52.850Z",
+                  "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+                },
+                {
+                  "ecosystem": "Maven",
+                  "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e",
+                  "bytes": 10586445,
+                  "downloaded_at": "2026-12-05T00:50:58.471Z",
+                  "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+                }
+              ]
+            },
+            "responses": [
+              {
+                "kind": "first_id",
+                "requested_id": "GHSA-35jh-r3h4-6jhm",
+                "elapsed_ms": 120012.314472,
+                "status": "error",
+                "error": {
+                  "kind": "scan_timeout",
+                  "message": "Offline record lookup did not complete within its time limit; the search was not completed"
+                }
+              }
+            ],
+            "first_completed_within_deadline": false
+          }
+        ]
+      }
+    }
+  },
+  "sbom_control": {
+    "tool": "scan_sbom",
+    "runtime": "v26.12.1",
+    "scanner_sha256": "983d22fbad9724514e3fcc6acc83b5fa64c5ffa6b0d9f510028f22c1b223ff81",
+    "os_network_denial": {
+      "ipv4": "EPERM",
+      "ipv6": "EPERM"
+    },
+    "original_read": "EACCES",
+    "bom": {
+      "bomFormat": "CycloneDX",
+      "specVersion": "1.5",
+      "version": 1,
+      "components": [
+        {
+          "type": "library",
+          "name": "lodash",
+          "version": "4.17.20",
+          "purl": "pkg:npm/lodash@4.17.20"
+        },
+        {
+          "type": "library",
+          "name": "log4j-core",
+          "group": "org.apache.logging.log4j",
+          "version": "2.14.1",
+          "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1"
+        }
+      ]
+    },
+    "scans": [
+      {
+        "cache": "stale",
+        "elapsed_ms": 9.692207999999994,
+        "status": "error",
+        "error": {
+          "kind": "scan_failed",
+          "message": "Offline database cache: Maven database is expired or has a future timestamp. Run osv-scanner-mcp cache on a connected machine and copy the complete cache directory"
+        }
+      },
+      {
+        "cache": "refreshed",
+        "elapsed_ms": 14165.433215000001,
+        "status": "ok",
+        "offline_database": {
+          "mode": "offline",
+          "network_requests": false,
+          "max_age_hours": 168,
+          "databases": [
+            {
+              "ecosystem": "npm",
+              "downloaded_at": "2026-12-05T00:46:52.850Z",
+              "sha256": "f3acbf66c45155f7a0c5cfad05292f0c8f747f45c203e503f0768684b8915ce4"
+            },
+            {
+              "ecosystem": "Maven",
+              "downloaded_at": "2026-12-05T00:50:58.471Z",
+              "sha256": "229f0670f533ce5f3c5ff998208ff450cc35a09b24e2f7ca9ace7fc3c8cc080e"
+            }
+          ],
+          "warning": "Results use a local database snapshot and do not include vulnerabilities published after it was downloaded"
+        },
+        "packages": [
+          {
+            "name": "org.apache.logging.log4j:log4j-core",
+            "version": "2.14.1",
+            "ecosystem": "Maven",
+            "advisory_ids": [
+              "GHSA-3pxv-7cmr-fjr4",
+              "GHSA-6hg6-v5c8-fphq",
+              "GHSA-7rjr-3q55-vv33",
+              "GHSA-8489-44mv-ggj8",
+              "GHSA-h383-gmxw-35v2",
+              "GHSA-jfh8-c2jp-5v3q",
+              "GHSA-p6xc-xr62-6r2g",
+              "GHSA-vc5p-v9hr-52mj"
+            ]
+          },
+          {
+            "name": "lodash",
+            "version": "4.17.20",
+            "ecosystem": "npm",
+            "advisory_ids": [
+              "GHSA-29mw-wpgm-hmr9",
+              "GHSA-35jh-r3h4-6jhm",
+              "GHSA-r5fr-rjxr-66jc",
+              "GHSA-xxjr-mmjv-4gpg"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "review": {
+    "date": "2026-12-07T03:15:39.147Z",
+    "stale_exit_status": 0,
+    "stale_lookup": {
+      "schema": 1,
+      "date": "2026-12-07T03:15:39.147Z",
+      "platform": "linux",
+      "arch": "arm64",
+      "runtime": "v24.18.0",
+      "runtime_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+      "package_version": "0.27.3",
+      "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+      "entry_sha256": "04c43c016c8f21469083d27e2cd23dbca7fcf9cacc6676f7ccfc994151eea2c9",
+      "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+      "runner_sha256": "0e0243e6601e6ddc6bc35d38fc5a86ca9035b27bb6a0a822caf115c54df84a08",
+      "os_network_denial": {
+        "ipv4": "EPERM",
+        "ipv6": "EPERM"
+      },
+      "original_read": "EACCES",
+      "max_age_hours": 168,
+      "server_deadline_ms": 120000,
+      "client_timeout_ms": 150000,
+      "mode": "maven-expired",
+      "cases": [
+        {
+          "name": "one_expired",
+          "expired_ecosystem": "Maven",
+          "manifest": {
+            "schema": 1,
+            "databases": [
+              {
+                "ecosystem": "npm",
+                "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10",
+                "bytes": 223396379,
+                "downloaded_at": "2026-12-07T03:14:35.122Z",
+                "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+              },
+              {
+                "ecosystem": "Maven",
+                "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c",
+                "bytes": 10589383,
+                "downloaded_at": "2026-11-29T03:15:36.736Z",
+                "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+              }
+            ]
+          },
+          "responses": [
+            {
+              "kind": "first_id",
+              "requested_id": "GHSA-35jh-r3h4-6jhm",
+              "elapsed_ms": 3.5842079999999896,
+              "status": "error",
+              "error": {
+                "kind": "scan_failed",
+                "message": "Offline database cache: Maven database is expired or has a future timestamp. Run osv-scanner-mcp cache on a connected machine and copy the complete cache directory"
+              }
+            }
+          ],
+          "identifies_expired_ecosystem": true
+        }
+      ]
+    },
+    "connected_acquisition": {
+      "status": "ready",
+      "schema": 1,
+      "databases": [
+        {
+          "ecosystem": "npm",
+          "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10",
+          "bytes": 223396379,
+          "downloaded_at": "2026-12-07T03:14:35.122Z",
+          "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+        },
+        {
+          "ecosystem": "Maven",
+          "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c",
+          "bytes": 10589383,
+          "downloaded_at": "2026-12-07T03:14:42.123Z",
+          "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+        }
+      ]
+    },
+    "connected_maven_refresh": {
+      "status": "ready",
+      "schema": 1,
+      "databases": [
+        {
+          "ecosystem": "npm",
+          "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10",
+          "bytes": 223396379,
+          "downloaded_at": "2026-12-07T03:14:35.122Z",
+          "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+        },
+        {
+          "ecosystem": "Maven",
+          "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c",
+          "bytes": 10589383,
+          "downloaded_at": "2026-12-07T03:15:44.025Z",
+          "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+        }
+      ]
+    }
+  }
+}
