@@ -259,6 +259,57 @@ node /absolute/connected/consumer/node_modules/osv-scanner-mcp/dist/index.js \
 
 To repeat the scan control, use the `sbom_control.bom` from the record in an allowed project directory. Point the installed server's `OSV_SCANNER_PATH` at the checksum-verified OSV-Scanner 2.7.1 binary, and call `scan_sbom` with `OSV_MCP_OFFLINE=1` against `stale` and `refreshed` in separate server processes under the same network denial.
 
+### Cold lookup phase diagnosis on Linux arm64 (2026-12-07)
+
+On Debian 12.15 arm64 with Node 24.18.0, the uninstrumented v0.27.3 request returned `scan_timeout` at 120.014 s. The timed run returned the same error at 120.007 s. It passed both archives' cache verification in 0.609 s, then processed 199,127 of npm's 233,677 entries. Entry validation and local-header reading was the last recorded phase before close. The incomplete traversal, absence of the npm end event, and negligible close and cleanup time place the stop in the npm loop. Maven's entries had not been opened and no index was published. IPv4 and IPv6 socket probes returned `EPERM`, the original package read returned `EACCES`, and the timed process attempted zero fetches. [Raw phase measurements and responses](validation/offline-mixed-npm-maven-linux-recovery-v0.27.3-2026-12-05.json)
+
+The timed request spent 111.77 s reading ZIP central entries and local headers and streaming, inflating and validating the record bodies. The body stage includes stream setup, the minimal local-header read inside yauzl, size and CRC validation, UTF-8 decoding and JSON parsing. Cross-ZIP canonical digests and conflict tracking took 6.59 s. Matching and draft-index work took 1.03 s. The per-entry work consumed the deadline before archive completion. The foreground time spent initiating close and cleanup after expiry was under 1 ms.
+
+| Stage | Mixed DB, 120 s | npm only, 120 s | Maven only, 120 s | Mixed DB, 240 s diagnostic |
+|---|---:|---:|---:|---:|
+| Snapshot copy, SHA-256 and manifest checks | 0.609 s | 0.429 s | 0.021 s | 0.411 s |
+| ZIP central-entry reads | 27.444 s | 18.523 s | 0.597 s | 18.307 s |
+| Entry validation and local headers | 25.784 s | 18.247 s | 0.576 s | 18.000 s |
+| Stream setup, expansion and record validation | 58.540 s | 40.505 s | 1.397 s | 39.894 s |
+| Canonical digests and conflict tracking, or single-ZIP value validation | 6.590 s | 0.542 s | 0.048 s | 4.827 s |
+| Matching and index build | 1.032 s | 0.565 s | 0.030 s | 0.553 s |
+| MCP response | 120.007 s, `scan_timeout` | 78.824 s, success | 2.676 s, success | 82.005 s, success |
+
+The single-DB controls used the exact same ZIPs and acquisition timestamps as the mixed DB. The 240-second diagnostic completed in 82.005 s, and a fresh repeat with the original 120-second deadline completed in 87.276 s. Both verified all 240,955 entries, observed both ZIP end and close events, published the index, and returned the same npm explanation digest as the npm-only control. The three full-read ZIP stages took 76.20 s and 81.38 s in the successful runs. In the timed-out run they took 111.77 s before npm's full traversal had finished. The source of the per-entry timing variation remains unmeasured.
+
+The review fetched the byte-identical official ZIP pair again. With the original 120-second deadline and the revised profiler, the cold mixed lookup completed in 83.038 s, validated both directories, published the index, and returned the same detail digest. The three ZIP read and record-validation stages took 77.67 s. A one-entry control suppressed only the ZIP close notification. It completed the directory traversal and recorded the timeout in `npm.archive_close`, with no index publication. Separate changes to the installed entry point or cache module each made the profiler exit 1 before it wrote a report. The review results are under `cold_lookup_phase_diagnosis.review` in the machine record.
+
+Use the same transfer layout with `/kit/consumer`, its sibling `/kit/application.tgz`, the fresh cache at `/kit/mixed`, and the [phase profiler](../scripts/profile-offline-mixed-lookup.mjs) at `/kit/profile-offline-mixed-lookup.mjs`. Prepare the npm-only and Maven-only controls as sibling directories named `npm` and `Maven`. Each uses the original manifest with only the relevant DB entry and the same ZIP bytes under `objects/`, with the original acquisition timestamps. Create a fresh Docker volume for the original-read control. Its `/original` root is owned by UID 0 so the unprivileged run cannot traverse it. The profiler checks both TCP probes and the original read before starting MCP.
+
+```bash
+image=node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d
+original_volume=$(docker volume create)
+docker run --rm --pull never --network none --user 0:0 \
+  --mount "type=volume,src=$original_volume,dst=/original" \
+  --mount type=bind,src=/absolute/kit,dst=/kit,readonly "$image" \
+  sh -ec 'cp /kit/application.tgz /original/application.tgz; chmod 0700 /original; chmod 0600 /original/application.tgz'
+run_phase_profile() {
+  docker run --rm --pull never --network none --read-only --user 1000:1000 \
+    --cap-drop ALL --security-opt no-new-privileges \
+    --security-opt seccomp=scripts/offline-package-linux-seccomp.json \
+    --tmpfs /tmp:rw,exec,nosuid,nodev,size=1g,mode=1777 -w /tmp \
+    --mount "type=volume,src=$original_volume,dst=/original,readonly" \
+    --mount type=bind,src=/absolute/kit,dst=/kit,readonly \
+    --mount type=bind,src=/absolute/reports,dst=/reports \
+    "$image" node /kit/profile-offline-mixed-lookup.mjs /kit/consumer "/kit/$1" \
+    /original/application.tgz "/reports/$1-$2${4:-}.json" "$2" "$3"
+}
+run_phase_profile mixed plain GHSA-35jh-r3h4-6jhm
+run_phase_profile mixed timed GHSA-35jh-r3h4-6jhm
+run_phase_profile npm timed GHSA-35jh-r3h4-6jhm
+run_phase_profile Maven timed GHSA-jfh8-c2jp-5v3q
+run_phase_profile mixed extended GHSA-35jh-r3h4-6jhm
+run_phase_profile mixed timed GHSA-35jh-r3h4-6jhm -repeat
+docker volume rm "$original_volume"
+```
+
+Each row starts a new MCP server. `plain` uses the published files directly. `timed` adds in-memory timing marks and a fetch counter without modifying the lookup limits or the files on disk. `extended` changes only the reader's deadline to 240 seconds in the diagnostic process. The profiler emits the application result and the timing report for both success and timeout. The wall-clock phase totals form a partition of the reader's elapsed time. They include asynchronous waits and the timing marks. The process CPU figures are separate and can include work on libuv threads. The original runs retain their pre-review profiler hash. The reviewed profiler pins the installed entry point, cache and reader. It records the first timeout observation separately from the last phase before close.
+
 ## Indexed explanation comparison
 
 `explain_vulnerability` keeps one completed index per process. Its key includes the configured cache directory and the ordered list of ecosystem names, download timestamps and ZIP SHA-256 digests. The first lookup checks every archive and builds the index from validated record identities, direct aliases and ZIP entry locations. Publication follows the final deadline and freshness check after private-copy cleanup. The index retains at most one million record-to-ID or record-to-alias mappings and stores ZIP locations and conflict markers. Larger mappings use the full reader; matching IDs with conflicting copies and calls with reduced test limits also use the full reader.

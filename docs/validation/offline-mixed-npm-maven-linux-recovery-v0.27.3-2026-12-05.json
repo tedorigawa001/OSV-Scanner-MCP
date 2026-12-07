@@ -566,5 +566,959 @@
         }
       ]
     }
+  },
+  "cold_lookup_phase_diagnosis": {
+    "client_date": "2026-12-07",
+    "image": "node:24.18.0-bookworm-slim@sha256:6f7b03f7c2c8e2e784dcf9295400527b9b1270fd37b7e9a7285cf83b6951452d",
+    "distribution": "Debian 12.15",
+    "package_source_ref": "eeb5e30d2dc43a4bce92bb7bcdc76dd7ec5477df",
+    "host": {
+      "virtualization": "Docker Desktop",
+      "docker": "28.0.1",
+      "architecture": "arm64",
+      "logical_cpus": 10,
+      "vm_bytes": 8218034176
+    },
+    "sandbox": {
+      "network": "none",
+      "socket_seccomp": "offline-package-linux-seccomp.json",
+      "uid": 1000,
+      "root_read_only": true,
+      "scratch": "1 GiB tmpfs"
+    },
+    "central_directory_inventory": {
+      "npm": {
+        "entries": 233677,
+        "expanded_bytes": 396761938
+      },
+      "Maven": {
+        "entries": 7278,
+        "expanded_bytes": 26522209
+      }
+    },
+    "runs": {
+      "mixed-plain": {
+        "schema": 1,
+        "date": "2026-12-07T03:26:34.837Z",
+        "platform": "linux",
+        "arch": "arm64",
+        "node": "v24.18.0",
+        "node_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+        "cache_sha256": "94067299207d146c832db14a5ec279b95063f2460e531d2718c87ee539222d45",
+        "profiler_sha256": "2041e267623f1908d8a191f582526a99be912b28daee566f577186d507e3c99b",
+        "network": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "original_read": "EACCES",
+        "mode": "plain",
+        "deadline_ms": 120000,
+        "id": "GHSA-35jh-r3h4-6jhm",
+        "manifest": {
+          "schema": 1,
+          "databases": [
+            {
+              "ecosystem": "npm",
+              "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10",
+              "bytes": 223396379,
+              "downloaded_at": "2026-12-07T03:23:33.599Z",
+              "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+            },
+            {
+              "ecosystem": "Maven",
+              "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c",
+              "bytes": 10589383,
+              "downloaded_at": "2026-12-07T03:23:37.517Z",
+              "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+            }
+          ]
+        },
+        "rpc_elapsed_ms": 120013.57884599999,
+        "result": {
+          "error": {
+            "kind": "scan_timeout",
+            "message": "Offline record lookup did not complete within its time limit; the search was not completed"
+          }
+        },
+        "trace": null
+      },
+      "mixed-timed": {
+        "schema": 1,
+        "date": "2026-12-07T03:28:37.084Z",
+        "platform": "linux",
+        "arch": "arm64",
+        "node": "v24.18.0",
+        "node_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+        "cache_sha256": "94067299207d146c832db14a5ec279b95063f2460e531d2718c87ee539222d45",
+        "profiler_sha256": "2041e267623f1908d8a191f582526a99be912b28daee566f577186d507e3c99b",
+        "network": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "original_read": "EACCES",
+        "mode": "timed",
+        "deadline_ms": 120000,
+        "id": "GHSA-35jh-r3h4-6jhm",
+        "manifest": {
+          "schema": 1,
+          "databases": [
+            {
+              "ecosystem": "npm",
+              "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10",
+              "bytes": 223396379,
+              "downloaded_at": "2026-12-07T03:23:33.599Z",
+              "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+            },
+            {
+              "ecosystem": "Maven",
+              "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c",
+              "bytes": 10589383,
+              "downloaded_at": "2026-12-07T03:23:37.517Z",
+              "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+            }
+          ]
+        },
+        "rpc_elapsed_ms": 120006.55968,
+        "result": {
+          "error": {
+            "kind": "scan_timeout",
+            "message": "Offline record lookup did not complete within its time limit; the search was not completed"
+          }
+        },
+        "trace": {
+          "elapsed_ms": 120001.62084599999,
+          "cpu_us": {
+            "user": 65307312,
+            "system": 43288686
+          },
+          "phases_ms": {
+            "lookup_setup": 0.6690830000000005,
+            "snapshot_setup_and_validation": 3.924333999999817,
+            "npm.snapshot_copy": 236.161833,
+            "npm.snapshot_sha256": 345.117292,
+            "Maven.snapshot_copy": 9.373833999999988,
+            "Maven.snapshot_sha256": 14.878916000000117,
+            "index_selection": 0.16991600000005747,
+            "npm.directory_layout_and_open": 1.5425000000000182,
+            "npm.central_entry": 27443.895273999413,
+            "npm.entry_validation_and_local_header": 25784.07134100434,
+            "npm.inflate_and_validate_record": 58539.661335994504,
+            "npm.canonical_digest_and_conflicts": 6589.773053001758,
+            "npm.match_and_index": 1031.8248839996377,
+            "npm.archive_close": 0.23104199999943376,
+            "npm.archive_finalize": 0.03933300000790041,
+            "snapshot_cleanup": 0.28800000000046566
+          },
+          "archives": {
+            "npm": {
+              "indexed": false,
+              "declared_entries": 233677,
+              "completed_entries": 199127,
+              "expanded_bytes": 313625676,
+              "validated_directory": false,
+              "end_received": false,
+              "closed": false
+            }
+          },
+          "progress": {
+            "archive_stop_phase": "npm.entry_validation_and_local_header"
+          },
+          "result": null,
+          "error_kind": "scan_timeout",
+          "fetch_attempts": 0
+        }
+      },
+      "npm-timed": {
+        "schema": 1,
+        "date": "2026-12-07T03:29:56.739Z",
+        "platform": "linux",
+        "arch": "arm64",
+        "node": "v24.18.0",
+        "node_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+        "cache_sha256": "94067299207d146c832db14a5ec279b95063f2460e531d2718c87ee539222d45",
+        "profiler_sha256": "2041e267623f1908d8a191f582526a99be912b28daee566f577186d507e3c99b",
+        "network": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "original_read": "EACCES",
+        "mode": "timed",
+        "deadline_ms": 120000,
+        "id": "GHSA-35jh-r3h4-6jhm",
+        "manifest": {
+          "schema": 1,
+          "databases": [
+            {
+              "ecosystem": "npm",
+              "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10",
+              "bytes": 223396379,
+              "downloaded_at": "2026-12-07T03:23:33.599Z",
+              "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+            }
+          ]
+        },
+        "rpc_elapsed_ms": 78823.616411,
+        "result": {
+          "id": "GHSA-35jh-r3h4-6jhm",
+          "matched_by": "id",
+          "details_sha256": "21dc1ed45e320a164384e34728d83be8262cdfd4cb166fa0dec1c687fb74e176",
+          "offline_database": {
+            "mode": "offline",
+            "network_requests": false,
+            "max_age_hours": 168,
+            "databases": [
+              {
+                "ecosystem": "npm",
+                "downloaded_at": "2026-12-07T03:23:33.599Z",
+                "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10"
+              }
+            ],
+            "warning": "Results use a local database snapshot and do not include vulnerabilities published after it was downloaded"
+          }
+        },
+        "trace": {
+          "elapsed_ms": 78820.238453,
+          "cpu_us": {
+            "user": 46188978,
+            "system": 36774293
+          },
+          "phases_ms": {
+            "lookup_setup": 0.3002089999999953,
+            "snapshot_setup_and_validation": 1.9326670000000377,
+            "npm.snapshot_copy": 189.457916,
+            "npm.snapshot_sha256": 237.92291699999993,
+            "index_selection": 0.1368329999999105,
+            "npm.directory_layout_and_open": 0.9662500000000591,
+            "npm.central_entry": 18523.051288000453,
+            "npm.entry_validation_and_local_header": 18246.910217998477,
+            "npm.inflate_and_validate_record": 40504.647319000636,
+            "npm.record_value_validation": 541.9315389984549,
+            "npm.match_and_index": 565.2453799996292,
+            "npm.archive_close": 0.19950000000244472,
+            "npm.archive_finalize": 0.04612499999348074,
+            "result_assembly": 0.012834000008297153,
+            "snapshot_cleanup": 7.440207999999984,
+            "publication": 0.03762499999720603
+          },
+          "archives": {
+            "npm": {
+              "indexed": false,
+              "declared_entries": 233677,
+              "completed_entries": 233677,
+              "expanded_bytes": 396761938,
+              "validated_directory": true,
+              "end_received": true,
+              "closed": true
+            }
+          },
+          "progress": {
+            "archive_stop_phase": "npm.central_entry",
+            "index_published": true
+          },
+          "result": {
+            "matches": 1,
+            "index_published": true
+          },
+          "error_kind": null,
+          "fetch_attempts": 0
+        }
+      },
+      "Maven-timed": {
+        "schema": 1,
+        "date": "2026-12-07T03:30:00.074Z",
+        "platform": "linux",
+        "arch": "arm64",
+        "node": "v24.18.0",
+        "node_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+        "cache_sha256": "94067299207d146c832db14a5ec279b95063f2460e531d2718c87ee539222d45",
+        "profiler_sha256": "2041e267623f1908d8a191f582526a99be912b28daee566f577186d507e3c99b",
+        "network": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "original_read": "EACCES",
+        "mode": "timed",
+        "deadline_ms": 120000,
+        "id": "GHSA-jfh8-c2jp-5v3q",
+        "manifest": {
+          "schema": 1,
+          "databases": [
+            {
+              "ecosystem": "Maven",
+              "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c",
+              "bytes": 10589383,
+              "downloaded_at": "2026-12-07T03:23:37.517Z",
+              "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+            }
+          ]
+        },
+        "rpc_elapsed_ms": 2676.274543,
+        "result": {
+          "id": "GHSA-jfh8-c2jp-5v3q",
+          "matched_by": "id",
+          "details_sha256": "62a5a77dcbd4a2595b4c6106cc729a7dc83c2cfc5cf861a3e6529e85127305ef",
+          "offline_database": {
+            "mode": "offline",
+            "network_requests": false,
+            "max_age_hours": 168,
+            "databases": [
+              {
+                "ecosystem": "Maven",
+                "downloaded_at": "2026-12-07T03:23:37.517Z",
+                "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c"
+              }
+            ],
+            "warning": "Results use a local database snapshot and do not include vulnerabilities published after it was downloaded"
+          }
+        },
+        "trace": {
+          "elapsed_ms": 2672.635876,
+          "cpu_us": {
+            "user": 1437622,
+            "system": 1168348
+          },
+          "phases_ms": {
+            "lookup_setup": 0.3310830000000067,
+            "snapshot_setup_and_validation": 2.3938329999999155,
+            "Maven.snapshot_copy": 6.708792000000017,
+            "Maven.snapshot_sha256": 12.013500000000022,
+            "index_selection": 0.12562500000001364,
+            "Maven.directory_layout_and_open": 0.8329590000000167,
+            "Maven.central_entry": 596.8518529999778,
+            "Maven.entry_validation_and_local_header": 576.1349000000096,
+            "Maven.inflate_and_validate_record": 1396.8702559999874,
+            "Maven.record_value_validation": 48.10475300001008,
+            "Maven.match_and_index": 30.10744700000123,
+            "Maven.archive_close": 0.20412500000020373,
+            "Maven.archive_finalize": 0.04945899999984249,
+            "result_assembly": 0.014290999999957421,
+            "snapshot_cleanup": 1.861917000000176,
+            "publication": 0.031375000000025466
+          },
+          "archives": {
+            "Maven": {
+              "indexed": false,
+              "declared_entries": 7278,
+              "completed_entries": 7278,
+              "expanded_bytes": 26522209,
+              "validated_directory": true,
+              "end_received": true,
+              "closed": true
+            }
+          },
+          "progress": {
+            "archive_stop_phase": "Maven.central_entry",
+            "index_published": true
+          },
+          "result": {
+            "matches": 1,
+            "index_published": true
+          },
+          "error_kind": null,
+          "fetch_attempts": 0
+        }
+      },
+      "mixed-extended": {
+        "schema": 1,
+        "date": "2026-12-07T03:31:22.798Z",
+        "platform": "linux",
+        "arch": "arm64",
+        "node": "v24.18.0",
+        "node_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+        "cache_sha256": "94067299207d146c832db14a5ec279b95063f2460e531d2718c87ee539222d45",
+        "profiler_sha256": "2041e267623f1908d8a191f582526a99be912b28daee566f577186d507e3c99b",
+        "network": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "original_read": "EACCES",
+        "mode": "extended",
+        "deadline_ms": 240000,
+        "id": "GHSA-35jh-r3h4-6jhm",
+        "manifest": {
+          "schema": 1,
+          "databases": [
+            {
+              "ecosystem": "npm",
+              "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10",
+              "bytes": 223396379,
+              "downloaded_at": "2026-12-07T03:23:33.599Z",
+              "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+            },
+            {
+              "ecosystem": "Maven",
+              "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c",
+              "bytes": 10589383,
+              "downloaded_at": "2026-12-07T03:23:37.517Z",
+              "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+            }
+          ]
+        },
+        "rpc_elapsed_ms": 82004.83837,
+        "result": {
+          "id": "GHSA-35jh-r3h4-6jhm",
+          "matched_by": "id",
+          "details_sha256": "21dc1ed45e320a164384e34728d83be8262cdfd4cb166fa0dec1c687fb74e176",
+          "offline_database": {
+            "mode": "offline",
+            "network_requests": false,
+            "max_age_hours": 168,
+            "databases": [
+              {
+                "ecosystem": "npm",
+                "downloaded_at": "2026-12-07T03:23:33.599Z",
+                "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10"
+              },
+              {
+                "ecosystem": "Maven",
+                "downloaded_at": "2026-12-07T03:23:37.517Z",
+                "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c"
+              }
+            ],
+            "warning": "Results use a local database snapshot and do not include vulnerabilities published after it was downloaded"
+          }
+        },
+        "trace": {
+          "elapsed_ms": 82000.99920399999,
+          "cpu_us": {
+            "user": 51497698,
+            "system": 35156052
+          },
+          "phases_ms": {
+            "lookup_setup": 0.3677919999999517,
+            "snapshot_setup_and_validation": 2.597582999999986,
+            "npm.snapshot_copy": 141.599667,
+            "npm.snapshot_sha256": 248.25633300000004,
+            "Maven.snapshot_copy": 6.645709000000011,
+            "Maven.snapshot_sha256": 11.874957999999992,
+            "index_selection": 0.13175000000001091,
+            "npm.directory_layout_and_open": 0.9887079999999742,
+            "npm.central_entry": 17785.109039998526,
+            "npm.entry_validation_and_local_header": 17492.614482999445,
+            "npm.inflate_and_validate_record": 38701.28599600187,
+            "npm.canonical_digest_and_conflicts": 4519.152014001724,
+            "npm.match_and_index": 531.3358779986593,
+            "npm.archive_close": 0.18516700000327546,
+            "npm.archive_finalize": 0.0735419999982696,
+            "Maven.directory_layout_and_open": 0.8048330000019632,
+            "Maven.central_entry": 521.4097899996414,
+            "Maven.entry_validation_and_local_header": 507.0913920010207,
+            "Maven.inflate_and_validate_record": 1192.9753779990424,
+            "Maven.canonical_digest_and_conflicts": 307.90929499990307,
+            "Maven.match_and_index": 22.011771000383305,
+            "Maven.archive_close": 0.04908300000533927,
+            "Maven.archive_finalize": 0.03987500000221189,
+            "result_assembly": 0.017334000003756955,
+            "snapshot_cleanup": 6.44308299999102,
+            "publication": 0.029000000009546056
+          },
+          "archives": {
+            "npm": {
+              "indexed": false,
+              "declared_entries": 233677,
+              "completed_entries": 233677,
+              "expanded_bytes": 396761938,
+              "validated_directory": true,
+              "end_received": true,
+              "closed": true
+            },
+            "Maven": {
+              "indexed": false,
+              "declared_entries": 7278,
+              "completed_entries": 7278,
+              "expanded_bytes": 26522209,
+              "validated_directory": true,
+              "end_received": true,
+              "closed": true
+            }
+          },
+          "progress": {
+            "archive_stop_phase": "Maven.central_entry",
+            "index_published": true
+          },
+          "result": {
+            "matches": 1,
+            "index_published": true
+          },
+          "error_kind": null,
+          "fetch_attempts": 0
+        }
+      },
+      "mixed-timed-repeat": {
+        "schema": 1,
+        "date": "2026-12-07T03:33:16.432Z",
+        "platform": "linux",
+        "arch": "arm64",
+        "node": "v24.18.0",
+        "node_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+        "package_version": "0.27.3",
+        "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+        "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+        "cache_sha256": "94067299207d146c832db14a5ec279b95063f2460e531d2718c87ee539222d45",
+        "profiler_sha256": "2041e267623f1908d8a191f582526a99be912b28daee566f577186d507e3c99b",
+        "network": {
+          "ipv4": "EPERM",
+          "ipv6": "EPERM"
+        },
+        "original_read": "EACCES",
+        "mode": "timed",
+        "deadline_ms": 120000,
+        "id": "GHSA-35jh-r3h4-6jhm",
+        "manifest": {
+          "schema": 1,
+          "databases": [
+            {
+              "ecosystem": "npm",
+              "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10",
+              "bytes": 223396379,
+              "downloaded_at": "2026-12-07T03:23:33.599Z",
+              "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+            },
+            {
+              "ecosystem": "Maven",
+              "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c",
+              "bytes": 10589383,
+              "downloaded_at": "2026-12-07T03:23:37.517Z",
+              "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+            }
+          ]
+        },
+        "rpc_elapsed_ms": 87275.79679,
+        "result": {
+          "id": "GHSA-35jh-r3h4-6jhm",
+          "matched_by": "id",
+          "details_sha256": "21dc1ed45e320a164384e34728d83be8262cdfd4cb166fa0dec1c687fb74e176",
+          "offline_database": {
+            "mode": "offline",
+            "network_requests": false,
+            "max_age_hours": 168,
+            "databases": [
+              {
+                "ecosystem": "npm",
+                "downloaded_at": "2026-12-07T03:23:33.599Z",
+                "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10"
+              },
+              {
+                "ecosystem": "Maven",
+                "downloaded_at": "2026-12-07T03:23:37.517Z",
+                "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c"
+              }
+            ],
+            "warning": "Results use a local database snapshot and do not include vulnerabilities published after it was downloaded"
+          }
+        },
+        "trace": {
+          "elapsed_ms": 87269.969998,
+          "cpu_us": {
+            "user": 55345398,
+            "system": 38016034
+          },
+          "phases_ms": {
+            "lookup_setup": 0.30833300000000463,
+            "snapshot_setup_and_validation": 2.1376679999999624,
+            "npm.snapshot_copy": 118.95283300000003,
+            "npm.snapshot_sha256": 228.05304199999995,
+            "Maven.snapshot_copy": 6.267583000000059,
+            "Maven.snapshot_sha256": 10.662374999999997,
+            "index_selection": 0.1219579999999496,
+            "npm.directory_layout_and_open": 0.9790000000000418,
+            "npm.central_entry": 19156.884525999732,
+            "npm.entry_validation_and_local_header": 18559.274554999603,
+            "npm.inflate_and_validate_record": 41178.7090410017,
+            "npm.canonical_digest_and_conflicts": 4585.545659999014,
+            "npm.match_and_index": 594.8774219984916,
+            "npm.archive_close": 0.884875000003376,
+            "npm.archive_finalize": 0.2691669999912847,
+            "Maven.directory_layout_and_open": 2.0924579999991693,
+            "Maven.central_entry": 584.5725920002587,
+            "Maven.entry_validation_and_local_header": 563.2439479993191,
+            "Maven.inflate_and_validate_record": 1339.2420050005894,
+            "Maven.canonical_digest_and_conflicts": 304.6669660002517,
+            "Maven.match_and_index": 21.694281999589293,
+            "Maven.archive_close": 0.13633399999525864,
+            "Maven.archive_finalize": 0.07425000000512227,
+            "result_assembly": 0.02658299999893643,
+            "snapshot_cleanup": 10.239874999999302,
+            "publication": 0.052792000002227724
+          },
+          "archives": {
+            "npm": {
+              "indexed": false,
+              "declared_entries": 233677,
+              "completed_entries": 233677,
+              "expanded_bytes": 396761938,
+              "validated_directory": true,
+              "end_received": true,
+              "closed": true
+            },
+            "Maven": {
+              "indexed": false,
+              "declared_entries": 7278,
+              "completed_entries": 7278,
+              "expanded_bytes": 26522209,
+              "validated_directory": true,
+              "end_received": true,
+              "closed": true
+            }
+          },
+          "progress": {
+            "archive_stop_phase": "Maven.central_entry",
+            "index_published": true
+          },
+          "result": {
+            "matches": 1,
+            "index_published": true
+          },
+          "error_kind": null,
+          "fetch_attempts": 0
+        }
+      }
+    },
+    "review": {
+      "client_date": "2026-12-07",
+      "byte_identical_official_zip_pair": true,
+      "cache_acquired_again": true,
+      "runs": {
+        "real": {
+          "schema": 1,
+          "date": "2026-12-07T03:38:42.337Z",
+          "platform": "linux",
+          "arch": "arm64",
+          "node": "v24.18.0",
+          "node_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+          "package_version": "0.27.3",
+          "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+          "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+          "cache_sha256": "94067299207d146c832db14a5ec279b95063f2460e531d2718c87ee539222d45",
+          "entry_sha256": "04c43c016c8f21469083d27e2cd23dbca7fcf9cacc6676f7ccfc994151eea2c9",
+          "profiler_sha256": "f103b55720a503331f211b5ba2eddb3cd533b5b27814510b712a553bc16faa90",
+          "network": {
+            "ipv4": "EPERM",
+            "ipv6": "EPERM"
+          },
+          "original_read": "EACCES",
+          "mode": "timed",
+          "deadline_ms": 120000,
+          "id": "GHSA-35jh-r3h4-6jhm",
+          "manifest": {
+            "schema": 1,
+            "databases": [
+              {
+                "ecosystem": "npm",
+                "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10",
+                "bytes": 223396379,
+                "downloaded_at": "2026-12-07T03:37:14.895Z",
+                "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+              },
+              {
+                "ecosystem": "Maven",
+                "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c",
+                "bytes": 10589383,
+                "downloaded_at": "2026-12-07T03:37:18.782Z",
+                "url": "https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip"
+              }
+            ]
+          },
+          "rpc_elapsed_ms": 83038.034995,
+          "result": {
+            "id": "GHSA-35jh-r3h4-6jhm",
+            "matched_by": "id",
+            "details_sha256": "21dc1ed45e320a164384e34728d83be8262cdfd4cb166fa0dec1c687fb74e176",
+            "offline_database": {
+              "mode": "offline",
+              "network_requests": false,
+              "max_age_hours": 168,
+              "databases": [
+                {
+                  "ecosystem": "npm",
+                  "downloaded_at": "2026-12-07T03:37:14.895Z",
+                  "sha256": "8be08b3f20be947fd7ded4c51dcef97b2596f64876116af4f8659e0a475fab10"
+                },
+                {
+                  "ecosystem": "Maven",
+                  "downloaded_at": "2026-12-07T03:37:18.782Z",
+                  "sha256": "5a6d6ef03ef1de137e4ad45c98d0354f002d0c8d479d558e9c05bd1e8b2f070c"
+                }
+              ],
+              "warning": "Results use a local database snapshot and do not include vulnerabilities published after it was downloaded"
+            }
+          },
+          "trace": {
+            "elapsed_ms": 83033.21703700001,
+            "cpu_us": {
+              "user": 51658081,
+              "system": 36634247
+            },
+            "phases_ms": {
+              "lookup_setup": 0.30945799999997803,
+              "snapshot_setup_and_validation": 1.9611660000000484,
+              "npm.snapshot_copy": 164.033376,
+              "npm.snapshot_sha256": 211.158791,
+              "Maven.snapshot_copy": 7.785792000000015,
+              "Maven.snapshot_sha256": 9.081124999999929,
+              "index_selection": 0.11179199999992306,
+              "npm.directory_layout_and_open": 0.814707999999996,
+              "npm.central_entry": 18033.98345599795,
+              "npm.entry_validation_and_local_header": 17724.232212999428,
+              "npm.inflate_and_validate_record": 39381.59021100405,
+              "npm.canonical_digest_and_conflicts": 4142.901060000149,
+              "npm.match_and_index": 489.92413799911446,
+              "npm.archive_close": 0.22487499999988358,
+              "npm.archive_finalize": 0.07262500000069849,
+              "Maven.directory_layout_and_open": 0.9822920000005979,
+              "Maven.central_entry": 582.3842730008619,
+              "Maven.entry_validation_and_local_header": 567.6332419997634,
+              "Maven.inflate_and_validate_record": 1376.6158810013294,
+              "Maven.canonical_digest_and_conflicts": 307.4123809986777,
+              "Maven.match_and_index": 21.616431999369524,
+              "Maven.archive_close": 0.14233299999614246,
+              "Maven.archive_finalize": 0.07125000000814907,
+              "result_assembly": 0.02145899999595713,
+              "snapshot_cleanup": 8.125041000006604,
+              "publication": 0.02766700000211131
+            },
+            "archives": {
+              "npm": {
+                "indexed": false,
+                "declared_entries": 233677,
+                "completed_entries": 233677,
+                "expanded_bytes": 396761938,
+                "validated_directory": true,
+                "end_received": true,
+                "closed": true
+              },
+              "Maven": {
+                "indexed": false,
+                "declared_entries": 7278,
+                "completed_entries": 7278,
+                "expanded_bytes": 26522209,
+                "validated_directory": true,
+                "end_received": true,
+                "closed": true
+              }
+            },
+            "progress": {
+              "archive_stop_phase": "Maven.central_entry",
+              "index_published": true
+            },
+            "result": {
+              "matches": 1,
+              "index_published": true
+            },
+            "error_kind": null,
+            "fetch_attempts": 0
+          }
+        },
+        "smoke": {
+          "schema": 1,
+          "date": "2026-12-07T03:37:24.343Z",
+          "platform": "linux",
+          "arch": "arm64",
+          "node": "v24.18.0",
+          "node_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+          "package_version": "0.27.3",
+          "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+          "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+          "cache_sha256": "94067299207d146c832db14a5ec279b95063f2460e531d2718c87ee539222d45",
+          "entry_sha256": "04c43c016c8f21469083d27e2cd23dbca7fcf9cacc6676f7ccfc994151eea2c9",
+          "profiler_sha256": "f103b55720a503331f211b5ba2eddb3cd533b5b27814510b712a553bc16faa90",
+          "network": {
+            "ipv4": "EPERM",
+            "ipv6": "EPERM"
+          },
+          "original_read": "EACCES",
+          "mode": "timed",
+          "deadline_ms": 120000,
+          "id": "GHSA-35jh-r3h4-6jhm",
+          "manifest": {
+            "schema": 1,
+            "databases": [
+              {
+                "ecosystem": "npm",
+                "sha256": "59c999d8403e1f4d49877bd97c60bd50f29a6ee6a99674146f9998e366c5b859",
+                "bytes": 260,
+                "downloaded_at": "2026-12-07T03:37:23.866Z",
+                "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+              }
+            ]
+          },
+          "rpc_elapsed_ms": 10.152791999999977,
+          "result": {
+            "id": "GHSA-35jh-r3h4-6jhm",
+            "matched_by": "id",
+            "details_sha256": "afb69983bb8bc4bea91a87fceefe3b5f8a8365f330d4cab0f5733446a9a66a88",
+            "offline_database": {
+              "mode": "offline",
+              "network_requests": false,
+              "max_age_hours": 168,
+              "databases": [
+                {
+                  "ecosystem": "npm",
+                  "downloaded_at": "2026-12-07T03:37:23.866Z",
+                  "sha256": "59c999d8403e1f4d49877bd97c60bd50f29a6ee6a99674146f9998e366c5b859"
+                }
+              ],
+              "warning": "Results use a local database snapshot and do not include vulnerabilities published after it was downloaded"
+            }
+          },
+          "trace": {
+            "elapsed_ms": 8.022541000000018,
+            "cpu_us": {
+              "user": 5830,
+              "system": 1943
+            },
+            "phases_ms": {
+              "lookup_setup": 0.35658300000000054,
+              "snapshot_setup_and_validation": 2.0172090000000082,
+              "npm.snapshot_copy": 0.9517079999999964,
+              "npm.snapshot_sha256": 0.23900000000000432,
+              "index_selection": 0.07191599999998743,
+              "npm.directory_layout_and_open": 0.7568339999999978,
+              "npm.central_entry": 0.38891600000002313,
+              "npm.entry_validation_and_local_header": 0.21991700000000947,
+              "npm.inflate_and_validate_record": 1.6088749999999834,
+              "npm.record_value_validation": 0.033125000000012506,
+              "npm.match_and_index": 0.2709999999999866,
+              "npm.archive_close": 0.10508300000000759,
+              "npm.archive_finalize": 0.008667000000002645,
+              "result_assembly": 0.007791999999994914,
+              "snapshot_cleanup": 0.9577500000000043,
+              "publication": 0.028165999999998803
+            },
+            "archives": {
+              "npm": {
+                "indexed": false,
+                "declared_entries": 1,
+                "completed_entries": 1,
+                "expanded_bytes": 132,
+                "validated_directory": true,
+                "end_received": true,
+                "closed": true
+              }
+            },
+            "progress": {
+              "archive_stop_phase": "npm.central_entry",
+              "index_published": true
+            },
+            "result": {
+              "matches": 1,
+              "index_published": true
+            },
+            "error_kind": null,
+            "fetch_attempts": 0
+          }
+        },
+        "no-close": {
+          "schema": 1,
+          "date": "2026-12-07T03:39:25.115Z",
+          "platform": "linux",
+          "arch": "arm64",
+          "node": "v24.18.0",
+          "node_sha256": "6bf69d0eda41a12030d5f28d958cd09ce323bc0c13f1ab4d8bb426933aa08812",
+          "package_version": "0.27.3",
+          "package_sha256": "74e265eaffb55bce9df821a9d61feaab0d0a73123a35e7fdb7d8607809d0f1f8",
+          "reader_sha256": "34a73b48b88e1e50f822be6711553080ad044a49f4cfb27d88623a59643bfe7a",
+          "cache_sha256": "94067299207d146c832db14a5ec279b95063f2460e531d2718c87ee539222d45",
+          "entry_sha256": "04c43c016c8f21469083d27e2cd23dbca7fcf9cacc6676f7ccfc994151eea2c9",
+          "profiler_sha256": "f103b55720a503331f211b5ba2eddb3cd533b5b27814510b712a553bc16faa90",
+          "network": {
+            "ipv4": "EPERM",
+            "ipv6": "EPERM"
+          },
+          "original_read": "EACCES",
+          "mode": "timed",
+          "deadline_ms": 120000,
+          "id": "GHSA-35jh-r3h4-6jhm",
+          "manifest": {
+            "schema": 1,
+            "databases": [
+              {
+                "ecosystem": "npm",
+                "sha256": "59c999d8403e1f4d49877bd97c60bd50f29a6ee6a99674146f9998e366c5b859",
+                "bytes": 260,
+                "downloaded_at": "2026-12-07T03:37:23.866Z",
+                "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip"
+              }
+            ]
+          },
+          "rpc_elapsed_ms": 120023.136638,
+          "result": {
+            "error": {
+              "kind": "scan_timeout",
+              "message": "Offline record lookup did not complete within its time limit; the search was not completed"
+            }
+          },
+          "trace": {
+            "elapsed_ms": 120014.331304,
+            "cpu_us": {
+              "user": 97543,
+              "system": 11683
+            },
+            "phases_ms": {
+              "lookup_setup": 0.3235830000000419,
+              "snapshot_setup_and_validation": 1.9327920000000063,
+              "npm.snapshot_copy": 0.8397080000000301,
+              "npm.snapshot_sha256": 0.22245799999996052,
+              "index_selection": 0.08287500000000136,
+              "npm.directory_layout_and_open": 0.7814169999999763,
+              "npm.central_entry": 0.4209579999999846,
+              "npm.entry_validation_and_local_header": 0.21604200000001583,
+              "npm.inflate_and_validate_record": 1.7915830000000028,
+              "npm.record_value_validation": 0.03533399999997755,
+              "npm.match_and_index": 0.25533300000000736,
+              "npm.archive_close": 120006.455846,
+              "npm.archive_finalize": 0.10287499999685679,
+              "snapshot_cleanup": 0.8705000000045402
+            },
+            "archives": {
+              "npm": {
+                "indexed": false,
+                "declared_entries": 1,
+                "completed_entries": 1,
+                "expanded_bytes": 132,
+                "validated_directory": true,
+                "end_received": true,
+                "closed": false
+              }
+            },
+            "progress": {
+              "archive_stop_phase": "npm.central_entry",
+              "timeout_observed": {
+                "phase": "npm.archive_close",
+                "elapsed_ms": 120012.868096
+              }
+            },
+            "result": null,
+            "error_kind": "scan_timeout",
+            "fetch_attempts": 0
+          }
+        }
+      },
+      "synthetic_no_close": {
+        "injected_behavior": "Suppressed the yauzl ZipFile close event for the single-entry ZIP, keeping the product files and deadline unchanged.",
+        "modified_yauzl_sha256": "2c60312ebfb314236c46e4ffb8506a40f950d089bf85ad5a8203b33bb21b4646"
+      },
+      "altered_installation_controls": {
+        "entry_point_rejected": true,
+        "cache_rejected": true,
+        "exit_status": 1,
+        "report_created": false
+      }
+    }
   }
 }
