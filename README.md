@@ -218,9 +218,11 @@ The published `osv-scanner-mcp@0.27.2` package and OSV-Scanner 2.7.1 were verifi
 
 Separate tests with the published v0.27.3 package on Linux arm64 refreshed a mixed npm and Maven cache on a connected machine, then verified cutover and cold detail lookups under network denial. [Mixed-cache validation](docs/OFFLINE_NPM_VALIDATION.md#linux-mixed-cache-refresh-and-lookup-limits-2026-12-05)
 
+These package validations used Koffi 3.3.8. v0.27.4 updates Koffi to 3.4.1, and they have not been rerun with v0.27.4. CI runs the native file boundary tests with Koffi 3.4.1 on Linux, macOS and Windows.
+
 #### Prepare and transfer the installation
 
-On a connected machine matching the target OS and architecture, use a checkout of the release you install (for example the `v0.27.3` tag), which includes the validation runner and that release's dependency lock. Run `npm ci` in that checkout before following the [transfer kit preparation steps](docs/OFFLINE_NPM_VALIDATION.md#published-v0272-reproduction) to verify the published tarball and cache its locked runtime dependencies. The npm kit preparation command takes a cache containing only the npm DB. For a deployment with multiple DBs, prepare the kit with that single DB and transfer the deployment's complete cache separately using the [database steps below](#prepare-and-refresh-the-databases).
+On a connected machine matching the target OS and architecture, use a checkout of the release you install (for example the `v0.27.4` tag), which includes the validation runner and that release's dependency lock. Run `npm ci` in that checkout before following the [transfer kit preparation steps](docs/OFFLINE_NPM_VALIDATION.md#published-v0272-reproduction) to verify the published tarball and cache its locked runtime dependencies. The npm kit preparation command takes a cache containing only the npm DB. For a deployment with multiple DBs, prepare the kit with that single DB and transfer the deployment's complete cache separately using the [database steps below](#prepare-and-refresh-the-databases).
 
 Transfer the following files together and preserve their relative paths.
 
