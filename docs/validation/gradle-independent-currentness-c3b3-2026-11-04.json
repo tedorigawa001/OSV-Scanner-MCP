@@ -30,8 +30,8 @@
     }
   ],
   "sourceSha256": {
-    "package-lock.json": "a455895b764c9e0c04966ed2fbd4285cff46606f89217ea3473282f47464ad1a",
-    "package.json": "8cc054fae08feea565528698daf1620f66700c8a74c40588a1a016754d8bbace",
+    "package-lock.json": "049082c3e444526f681c9d4dce864ce6be8710823e0b0489d71be114ef6cf0bb",
+    "package.json": "f4a25ba3b948686893522d3a116c98c100ef562385d8214ecd2d8ba05f0996e6",
     "src/errors.ts": "810237c228cf8ed592938e129c3a5cf791f436137cfd0585eb0705c13c223e30",
     "src/test/fixtures/c3b_source_child.mjs": "d45b6cdc9045ab7e7f4efd975f4292bc1c23f8631f9b7eef588df8704f472757",
     "src/test/fixtures/gradleGraphFixture.ts": "455bcfef62f9031aef35f47c36036f51d148455a34e920da4d11777940a30bec",
@@ -977,6 +977,37 @@
         "observationsMatched": true,
         "sourceFingerprintsMatched": true,
         "note": "Before this update one run of the same command on the same machine, at a load average of about 7.8, failed only the two record-comparison tests, both at the package-lock.json fingerprint; the other 6 of 8 tests passed. package.json was unchanged. After the update, three consecutive runs at load averages of about 5.4 to 7.5 matched the recorded observations and fingerprints; these are the three runs recorded here. Recorded process observations are unchanged; all adoption flags remain false."
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "scope": "same recorded local-process scenarios rerun by this test after dependency/version changes to package.json and package-lock.json only; observations must still match and every other source fingerprint is unchanged",
+      "fromCommit": "7f995e6c89e7c8ab235c921bc2589d8197723601",
+      "toCommit": "e53bc78f5535c96bd3cd9b4e470bad4dc8a7f748",
+      "changedSources": [
+        "package-lock.json",
+        "package.json"
+      ],
+      "previousSourceSha256": {
+        "package-lock.json": "a455895b764c9e0c04966ed2fbd4285cff46606f89217ea3473282f47464ad1a",
+        "package.json": "8cc054fae08feea565528698daf1620f66700c8a74c40588a1a016754d8bbace"
+      },
+      "sourceFingerprintCount": 73,
+      "reason": "koffi 3.3.8 -> 3.4.1 production dependency update (skipping 3.4.0 from Dependabot PR #31)",
+      "result": {
+        "command": "OSV_REALTIME_PROCESS=1 npm run test:research -- --project real-time-process",
+        "runtime": {
+          "node": "v26.12.1",
+          "platform": "darwin",
+          "arch": "arm64"
+        },
+        "runs": 3,
+        "testFiles": 3,
+        "testsPassedPerRun": 8,
+        "failed": 0,
+        "observationsMatched": true,
+        "sourceFingerprintsMatched": true,
+        "note": "Before this update one run of the same command on the same machine, at a load average of about 3.3, failed only the two record-comparison tests, both at the package-lock.json fingerprint; the other 6 of 8 tests passed, and package.json also differed. After the update, three consecutive runs at load averages of about 6.2 to 7.9 matched the recorded observations and fingerprints; these are the three runs recorded here. An earlier attempt that waited for the load to drop in a background command never started the tests and was stopped. Recorded process observations are unchanged; all adoption flags remain false."
       }
     }
   ],
