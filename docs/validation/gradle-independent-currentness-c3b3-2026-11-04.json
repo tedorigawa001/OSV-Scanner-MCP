@@ -30,7 +30,7 @@
     }
   ],
   "sourceSha256": {
-    "package-lock.json": "cceda8f37adf3edf072613268ab985f9b2f7609fd1345ff346676e25e5507f9c",
+    "package-lock.json": "217217f0fa12c39611064762b49bc7d8b4df0c237dca31d439af0aae78461b52",
     "package.json": "baf81041ff185f9ac9001c3d5cf2d263bcde4ec198c06e7aca24bdd2b8e6d47b",
     "src/errors.ts": "810237c228cf8ed592938e129c3a5cf791f436137cfd0585eb0705c13c223e30",
     "src/test/fixtures/c3b_source_child.mjs": "d45b6cdc9045ab7e7f4efd975f4292bc1c23f8631f9b7eef588df8704f472757",
@@ -1101,6 +1101,35 @@
         "observationsMatched": true,
         "sourceFingerprintsMatched": true,
         "note": "Before this update one run of the same command on the same machine, at a load average of about 14.3, failed only the two record-comparison tests, both at the package-lock.json fingerprint; the other 6 of 8 tests passed, and package.json also differed. After the update, three consecutive runs at load averages of about 9.1 falling to 5.4 matched the recorded observations and fingerprints; these are the three runs recorded here. Recorded process observations are unchanged; all adoption flags remain false."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "scope": "same recorded local-process scenarios rerun by this test after dependency/version changes to package.json and package-lock.json only; observations must still match and every other source fingerprint is unchanged",
+      "fromCommit": "110919c92c215665d9d8032d02da7a8023a20ec2",
+      "toCommit": "79dda9459b7e33ff41b39d03b332a8e5a74b59d7",
+      "changedSources": [
+        "package-lock.json"
+      ],
+      "previousSourceSha256": {
+        "package-lock.json": "cceda8f37adf3edf072613268ab985f9b2f7609fd1345ff346676e25e5507f9c"
+      },
+      "sourceFingerprintCount": 73,
+      "reason": "hono 4.13.18 -> 4.13.28 transitive dependency update (GHSA-fchq-xxfc-3c5m)",
+      "result": {
+        "command": "OSV_REALTIME_PROCESS=1 npm run test:research -- --project real-time-process",
+        "runtime": {
+          "node": "v26.12.1",
+          "platform": "darwin",
+          "arch": "arm64"
+        },
+        "runs": 3,
+        "testFiles": 3,
+        "testsPassedPerRun": 8,
+        "failed": 0,
+        "observationsMatched": true,
+        "sourceFingerprintsMatched": true,
+        "note": "Two runs of the same command on the same machine used the previous fingerprints. The first, at a starting load average of about 6.5 that had risen to about 15.1 when it ended, failed 5 of 8 tests: three process scenarios exceeded their time limits (publication pause not observed, current_control_request_expired during PrepareCandidate, and a prepare/provision failure), and the two record-comparison tests failed because scenario results were missing. It took 93 seconds, against 44 to 60 seconds for the other runs. The second, made after the three recorded runs at a load average of about 5.4 with the previous records restored temporarily, failed only the two record-comparison tests, both at the package-lock.json fingerprint. With the updated fingerprints, three consecutive runs at starting load averages of about 15.1, 10.1 and 6.7 matched the recorded observations and fingerprints; these are the three runs recorded here. Recorded process observations are unchanged; all adoption flags remain false."
       }
     }
   ],
