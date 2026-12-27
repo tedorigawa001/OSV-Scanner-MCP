@@ -30,7 +30,7 @@
     }
   ],
   "sourceSha256": {
-    "package-lock.json": "217217f0fa12c39611064762b49bc7d8b4df0c237dca31d439af0aae78461b52",
+    "package-lock.json": "054bac108206437d9546a809967109f43ce30a71600cd8bffe7fc91d3c3fa2de",
     "package.json": "baf81041ff185f9ac9001c3d5cf2d263bcde4ec198c06e7aca24bdd2b8e6d47b",
     "src/errors.ts": "810237c228cf8ed592938e129c3a5cf791f436137cfd0585eb0705c13c223e30",
     "src/test/fixtures/c3b_source_child.mjs": "d45b6cdc9045ab7e7f4efd975f4292bc1c23f8631f9b7eef588df8704f472757",
@@ -1130,6 +1130,35 @@
         "observationsMatched": true,
         "sourceFingerprintsMatched": true,
         "note": "Two runs of the same command on the same machine used the previous fingerprints. The first, at a starting load average of about 6.5 that had risen to about 15.1 when it ended, failed 5 of 8 tests: three process scenarios exceeded their time limits (publication pause not observed, current_control_request_expired during PrepareCandidate, and a prepare/provision failure), and the two record-comparison tests failed because scenario results were missing. It took 93 seconds, against 44 to 60 seconds for the other runs. The second, made after the three recorded runs at a load average of about 5.4 with the previous records restored temporarily, failed only the two record-comparison tests, both at the package-lock.json fingerprint. With the updated fingerprints, three consecutive runs at starting load averages of about 15.1, 10.1 and 6.7 matched the recorded observations and fingerprints; these are the three runs recorded here. Recorded process observations are unchanged; all adoption flags remain false."
+      }
+    },
+    {
+      "date": "2026-12-27",
+      "scope": "same recorded local-process scenarios rerun by this test after dependency/version changes to package.json and package-lock.json only; observations must still match and every other source fingerprint is unchanged",
+      "fromCommit": "394cb33653b78b4d40154a136bed3ddbf51bfe58",
+      "toCommit": "da38cf3df9127a868ad8ffb10b3cbda4ba145297",
+      "changedSources": [
+        "package-lock.json"
+      ],
+      "previousSourceSha256": {
+        "package-lock.json": "217217f0fa12c39611064762b49bc7d8b4df0c237dca31d439af0aae78461b52"
+      },
+      "sourceFingerprintCount": 73,
+      "reason": "typescript 7.0.2 -> 7.1.2 dev-dependency update (Dependabot PR #36) and @modelcontextprotocol/sdk 1.32.2 -> 1.32.3 production dependency update (Dependabot PR #38)",
+      "result": {
+        "command": "OSV_REALTIME_PROCESS=1 npm run test:research -- --project real-time-process",
+        "runtime": {
+          "node": "v26.12.1",
+          "platform": "darwin",
+          "arch": "arm64"
+        },
+        "runs": 3,
+        "testFiles": 3,
+        "testsPassedPerRun": 8,
+        "failed": 0,
+        "observationsMatched": true,
+        "sourceFingerprintsMatched": true,
+        "note": "Before this update one run of the same command on the same machine, at a load average of about 3.3, failed only the two record-comparison tests, both at the package-lock.json fingerprint; the other 6 of 8 tests passed. After the update, three consecutive runs at load averages of about 4.7 to 5.1 matched the recorded observations and fingerprints; these are the three runs recorded here. Separately, the CI run of Dependabot PR #38 before merging also failed the consumer process scenario once with current_control_grant_revoked during prepare/provision; it did not recur in the runs described here, and its cause was not established. Recorded process observations are unchanged; all adoption flags remain false."
       }
     }
   ],
