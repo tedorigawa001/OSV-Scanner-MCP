@@ -26,24 +26,25 @@ import {readRegularFile} from '../utils/safeRead.js';
  * pom.xmlの直接/推移的依存の判定(dependencyRelations.tsのpomRelations)も、この版が同じpom.xmlを
  * source.type "lockfile"(宣言された依存)と"unknown"(deps.devで解決された推移的依存)に分けて報告する挙動に依存するため再確認すること。
  * 2.7.0への更新時の確認結果はdocs/DESIGN_TODO.md「osv-scannerのピン留め更新(2.4.0 → 2.7.0)」(2026-10-15)、
- * 2.7.1への更新時は同「osv-scannerのピン留め更新(2.7.0 → 2.7.1)」(2026-11-28)
+ * 2.7.1への更新時は同「osv-scannerのピン留め更新(2.7.0 → 2.7.1)」(2026-11-28)、
+ * 2.8.1への更新時は同「osv-scannerのピン留め更新(2.7.1 → 2.8.1)」(2026-12-27)
  */
-export const PINNED_OSV_SCANNER_VERSION = "2.7.1";
+export const PINNED_OSV_SCANNER_VERSION = "2.8.1";
 
 /**
- * v2.7.1公式リリースのSHA256(2026-11-28取得)。osv-scanner_SHA256SUMSとGitHub APIのリリース資産のdigestの
+ * v2.8.1公式リリースのSHA256(2026-12-27取得)。osv-scanner_SHA256SUMSとGitHub APIのリリース資産のdigestの
  * 両方で一致を確認し、darwin_arm64はダウンロードした実体のハッシュとも照合した。
- * https://github.com/google/osv-scanner/releases/tag/v2.7.1
+ * https://github.com/google/osv-scanner/releases/tag/v2.8.1
  */
 const ASSET_CHECKSUMS: Record<string, string> = {
-  "osv-scanner_darwin_amd64": "b8420d5485ba792626315f1bf9a5a2046e971d38eea75bf9090c38852dbc3b1b",
-  "osv-scanner_darwin_arm64": "b22c02877a811c8f78956e8643efa554932b7378f590d13f8e97d4e9448a29f3",
-  "osv-scanner_linux_amd64": "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8",
-  "osv-scanner_linux_arm64": "983d22fbad9724514e3fcc6acc83b5fa64c5ffa6b0d9f510028f22c1b223ff81",
+  "osv-scanner_darwin_amd64": "a4c9f489224ef5e0696fb7bb4d85bacdf24b668107af0c072f91298d68662c45",
+  "osv-scanner_darwin_arm64": "93c32a5854767fe0d99a5065ee082d9d9f62a20499b3dae2d0d7d21e62d84fe5",
+  "osv-scanner_linux_amd64": "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f",
+  "osv-scanner_linux_arm64": "883a9bd165b837e92a745ec87d7a307d663420009f553d1a78415a399a7d63fc",
   "osv-scanner_windows_amd64.exe":
-    "7121dcf420aefbbf89a7f0050c4d3094e079ff93afd334dfc96f16b02ec85800",
+    "aa70d283726977941ff7a0f227601f763b359b68d81f24e8514e7fe7b90809af",
   "osv-scanner_windows_arm64.exe":
-    "5f3998b55c9268f8468502bbcb60645038fd5b145ee5e685e6ae2a32e923afc7",
+    "b69ad6146847a06e01047dd1f67512745fd725289b67394235608943f6a087d9",
 };
 
 const DOWNLOAD_TIMEOUT_MS = 300_000;

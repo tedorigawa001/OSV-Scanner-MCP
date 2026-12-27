@@ -119,7 +119,7 @@ describe("analyzeRequirementsFile: 行の分類(osv-scanner v2.4.0の実機確�
 });
 
 describe("analyzeRequirementsFile: 取り込み", () => {
-  it("回帰: --requirementはosv-scannerがたどらないため、ここで展開してコピーに含める", async () => {
+  it("回帰: --requirementはosv-scanner 2.7.1以前がたどらないため、ここで展開してコピーに含める", async () => {
     const dir = await makeProject({
       "requirements.txt": "--requirement child.txt\n--requirement=reqs/extra.txt\n",
       "child.txt": "requests==2.19.0\n",
@@ -137,6 +137,8 @@ describe("analyzeRequirementsFile: 取り込み", () => {
     { label: "回帰: 空白入りの - r", content: "- r ../outside.txt\n" },
     { label: "空白と=入り", content: "-  r = ../outside.txt\n" },
     { label: "--requirement", content: "--requirement ../outside.txt\n" },
+    { label: "osv-scanner 2.8.1がたどる--requirement=", content: "--requirement=../outside.txt\n" },
+    { label: "osv-scanner 2.8.1がたどる引用符付きの-r", content: "-r \"../outside.txt\"\n" },
   ])("プロジェクト外を指す取り込み($label)は展開せず、内容をコピーに含めない", async ({ content }) => {
     const parent = await makeProject({ "outside.txt": "Jinja2==2.0\n", "proj/requirements.txt": `${content}flask==1.0\n` });
     const projectDir = path.join(parent, "proj");

@@ -48,7 +48,7 @@ Packages with `dist.type: "path"` are local code: they are excluded before build
   - A manually installed binary (on `PATH` or set with `OSV_SCANNER_PATH`) is used first
   - Set `OSV_MCP_AUTO_DOWNLOAD=0` to disable the automatic download
   - Set `OSV_MCP_PREFER_DOWNLOAD=1` to always use the verified downloaded binary instead of one on `PATH` (recommended for production)
-  - The pinned version is osv-scanner 2.7.1. Its binary is cached in `~/.cache/osv-scanner-mcp/v2.7.1/`; directories of earlier versions (such as `v2.7.0/` and `v2.4.0/`) are no longer used and can be deleted
+  - The pinned version is osv-scanner 2.8.1. Its binary is cached in `~/.cache/osv-scanner-mcp/v2.8.1/`; directories of earlier versions (such as `v2.7.1/` and `v2.7.0/`) are no longer used and can be deleted
 - By default, scans, `suggest_fix`, and `explain_vulnerability` access the network. Vulnerabilities are looked up in the OSV database (`api.osv.dev`). Scanning `requirements.txt` also connects to deps.dev (`api.deps.dev`) to resolve transitive dependencies. Maven POMs are scanned using local declarations and verified local parents. [Offline mode](#offline-mode-and-database-preparation) uses pre-downloaded local databases
 
 ## Setup
@@ -218,7 +218,7 @@ The published `osv-scanner-mcp@0.27.2` package and OSV-Scanner 2.7.1 were verifi
 
 Separate tests with the published v0.27.3 package on Linux arm64 refreshed a mixed npm and Maven cache on a connected machine, then verified cutover and cold detail lookups under network denial. [Mixed-cache validation](docs/OFFLINE_NPM_VALIDATION.md#linux-mixed-cache-refresh-and-lookup-limits-2026-12-05)
 
-These package validations used Koffi 3.3.8. v0.27.5 uses Koffi 3.5.1, and they have not been rerun with v0.27.5. CI runs the native file boundary tests with Koffi 3.5.1 on Linux, macOS and Windows.
+These package validations used Koffi 3.3.8. v0.27.5 uses Koffi 3.5.1, and they have not been rerun with v0.27.5. CI runs the native file boundary tests with Koffi 3.5.1 on Linux, macOS and Windows. They also used OSV-Scanner 2.7.1 and have not been rerun with 2.8.1, the version pinned now.
 
 #### Prepare and transfer the installation
 
@@ -228,7 +228,7 @@ Transfer the following files together and preserve their relative paths.
 
 - `application.tgz`, `consumer/package.json`, and `consumer/package-lock.json`. The consumer lock refers to `../application.tgz`.
 - The complete `npm-cache/`, including Koffi's native package for the target. Include `tooling/npm/` and the target Node executable under `runtimes/` if you will use the supplied tooling. Provision any system libraries the runtime needs, such as `libatomic1` for the tested Node 26.12.1 builds on Debian 12.
-- The target OSV-Scanner 2.7.1 executable (`scanner/osv-scanner` in the verified kit). The [transfer kit](docs/OFFLINE_PACKAGE_VALIDATION.md#reproduction) records the executable and package checksums in `kit.json`.
+- The target executable of the OSV-Scanner version pinned by that release (`scanner/osv-scanner` in the kit; the verified kit used 2.7.1). The [transfer kit](docs/OFFLINE_PACKAGE_VALIDATION.md#reproduction) records the executable and package checksums in `kit.json`.
 - The complete database directory, including `manifest.json` and `objects/` with the referenced ZIPs. Use the separate deployment cache here if you prepared more than one DB. The database preparation command downloads only the databases.
 
 On the disconnected machine, install into the `consumer/` directory using the Node and npm copied into the kit.
@@ -301,7 +301,7 @@ See [offline validation and reproduction](docs/OFFLINE_VALIDATION.md).
 
 ### Network destinations and privacy
 
-Destinations confirmed with osv-scanner v2.4.0 (2026-10-07) and v2.7.0 (2026-10-15). Maven Central and repository declarations were checked with v2.7.0 and v2.7.1, the pinned version (2026-11-28):
+Destinations confirmed with osv-scanner v2.4.0 (2026-10-07) and v2.7.0 (2026-10-15). Maven Central and repository declarations were checked with v2.7.0 and v2.7.1 (2026-11-28). With v2.8.1, the pinned version, scans of `pom.xml`, `requirements.txt`, `go.mod`, `package-lock.json` and `Cargo.lock` contacted the same destinations as with v2.7.1 (2026-12-27):
 
 | Operation | Destinations | Information sent |
 |---|---|---|

@@ -1013,6 +1013,22 @@ requirements.txtと同じく、元の`Cargo.lock`はosv-scannerに渡さず、**
 - macOS arm64で通信を禁止し、OSV-Scanner 2.4.0・2.7.0・2.7.1に同じ無効化引数と`--offline-vulnerabilities`を渡した。各版でローカル親POMにだけ宣言した依存1件が抽出され、合成Maven DBで照会が完了した。製品テスト3,264件、Mavenオフライン検証ハーネスの回帰テスト55件、型検査とビルドが通過した。
 - `d974783`のレビュー後: 当初はpom.xmlごとに理由を`skipped_files`(`scan_java_project`は`incomplete_manifests`)へ出していたため、既定の設定では`coverage.complete`が常にfalse、`OSV_MCP_NO_REMOTE_RESOLUTION=1`・オフラインでは同じ欠けでもtrueと食い違った。Mavenのリモート解決を無効にした後は、取り除いたリポジトリの宣言も結果に影響しない。理由は`dependency_resolution`の`maven_transitive_resolution`と警告だけで伝え、coverageは下げない。全てのpom.xmlを除外したスキャンでは、Mavenの制限を表示せず無効化の引数も付けないことを回帰テストで確認した
 
+## osv-scannerのピン留め更新(2.7.1 → 2.8.1)(2026-12-27)
+
+- **対象**: 2.8.1(2026-12-22公開。2.8.0は2026-12-17)。Apple M5のMacで起動時にクラッシュする不具合の修正を含む(2.7.1が影響を受けるかは未確認)。CIのosv-scanner-action(Dependabot #37)も同じ変更で2.8.1にした。
+- **チェックサム**: 6種(darwin amd64/arm64、linux amd64/arm64、windows amd64/arm64)を、GitHub APIのリリース資産のdigestと`osv-scanner_SHA256SUMS`(SHA-256 `547e5dcf…e6c7`)で照合し、darwin_arm64はダウンロードした実体のハッシュとも一致を確認した(3通り)。
+- **再監査**(macOS arm64。2.7.1と2.8.1を同じ時刻に並べて実行した):
+  - 本サーバー経由の応答: 37件(`scan_project` 24・`suggest_fix` 6・`scan_java_project` 4・`scan_java_artifact` 1・`scan_sbom` 2)のうち31件は、所要時間を除いて同じ。違いは次の3種類。
+    - pnpm v9(2件): 開発依存に`dependency_groups: ["dev"]`が付く(2.7.1では欠けていた)。
+    - requirements.txt(2件): deps.devでの解決で、条件を満たす版のうち数値として最新のものを選ぶ(`Django~=2.2.0`が2.2.9ではなく2.2.28、idnaが3.9.0ではなく3.22.0)。版が新しくなった分、検出は減る(試験用の入力で123件→101件)。固定した版と`--no-resolve`の結果は同じ。
+    - エラー(2件): stderrの所要時間と文言だけが違う。
+  - 範囲外の読み取り: 2.8.1は`requirements.txt`の`--requirement x`・`--requirement=x`・引用符付きの`-r "x"`もたどり、範囲外のファイルを読む(2.7.1は`-r x`だけ)。本サーバーは取り込みを自前で展開し、コピーに取り込みの行を書かないため、範囲外の内容は結果に出ない(実機で確認し、この2つの書き方をテストに追加)。範囲外の親POMは、許可ルートを設定すると両版とも拒否する。
+  - 接続先: pom.xml(リポジトリ宣言・親POM付きを含む)・go.mod・package-lock.json・Cargo.lockは`api.osv.dev`だけ、requirements.txtは`api.osv.dev`と`api.deps.dev`で、両版で同じ。
+  - 終了コード(0・1・128・127)と、`--experimental-`のフラグの非推奨の警告は変わらない。
+- **未確認**: オフラインの照合の変更(NuGetの版の正規化、PyPIの名前の正規化、DBの逐次読み込み。DBのダウンロードが必要)。オフラインの検証用ハーネスも2.8.1では再実行していない。READMEのオフラインの節にその旨を書いた。Linux・Windowsの実体は起動していない。
+- **検証記録**: `docs/validation/`・`docs/OFFLINE_*`の記録は、測定した版のまま残す(測定していない版に結び付け直さない)。リアルタイム診断の記録の指紋は変更したファイルを含まないため、再測定は要らない。
+- キャッシュ: 新しい版は`~/.cache/osv-scanner-mcp/v2.8.1/`に入る。旧版のディレクトリは削除しない(READMEに手動削除の案内)。
+
 ## osv-scannerのピン留め更新(2.7.0 → 2.7.1)(2026-11-28)
 
 - **対象**: 2.7.1(2026-11-09公開)。セキュリティ勧告は無い。検出に関わる修正は、`resolved`の無いnpmのlockfileのエントリの読み落としと、オフラインの照合でのNuGet・crates.ioの名前の正規化。
